@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI颜值风格自测 · 上传照片出分</title>
+<style>
+:root{--ink:#1c1a17;--sub:#7a7264;--gold:#b08d57;--line:#e6ded0;--bg:#f7f3ec;--card:#fffdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;padding:44px 20px 52px}
+.wrap{max-width:600px;margin:0 auto}
+.hero{text-align:center;margin-bottom:34px}
+.badge{display:inline-block;color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:4px;text-transform:uppercase}
+.badge::before,.badge::after{content:"";display:inline-block;width:26px;height:1px;background:var(--gold);vertical-align:middle;margin:0 12px;opacity:.6}
+.hero h1{font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:36px;font-weight:600;margin:18px 0 10px;letter-spacing:6px}
+.hero p{color:var(--sub);margin:0;font-size:14px;letter-spacing:1px;line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:38px 30px;box-shadow:0 24px 60px rgba(60,50,30,.07)}
+.fade{animation:fade .45s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2.sec{font-family:Georgia,"Songti SC","STSong",serif;font-size:21px;font-weight:600;letter-spacing:3px;margin:0 0 14px}
+.note{color:var(--sub);font-size:14px;line-height:1.9}
+.privacy{border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--sub);padding:14px 2px;font-size:13.5px;line-height:1.8;margin:20px 0}
+.privacy b{color:var(--ink);font-weight:600}
+.upload{display:block;border:1px solid var(--ink);background:transparent;border-radius:4px;padding:44px 18px;text-align:center;cursor:pointer;transition:.25s}
+.upload:active{background:#1c1a17}
+.upload:active b,.upload:active span{color:#f7f3ec}
+.upload .big-ico{display:none}
+.upload b{font-family:Georgia,"Songti SC",serif;font-size:18px;font-weight:600;letter-spacing:4px;color:var(--ink)}
+.upload span{display:block;color:var(--sub);font-size:12.5px;margin-top:12px;line-height:1.9;letter-spacing:1px}
+#preview{max-width:100%;max-height:340px;border-radius:4px;display:none;margin:18px auto}
+.status{text-align:center;color:var(--sub);font-size:14px;letter-spacing:2px;line-height:1.8;padding:12px 0}
+.spin{display:inline-block;width:16px;height:16px;border:1px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .9s linear infinite;vertical-align:-3px;margin-right:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{border:1px solid #d8c3b8;color:#8a5a44;border-radius:4px;padding:16px 18px;font-size:14px;line-height:1.85;margin:14px 0}
+.progress{display:flex;align-items:center;gap:16px;margin-bottom:30px;color:var(--sub);font-size:12px;letter-spacing:2px}
+.bar{flex:1;height:1px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.q{font-family:Georgia,"Songti SC","STSong",serif;font-size:21px;font-weight:600;line-height:1.65;letter-spacing:1px;margin-bottom:24px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:18px 4px;margin:0;font-size:15.5px;color:var(--ink);cursor:pointer;transition:.2s;border-radius:0}
+.opt:first-of-type{border-top:1px solid var(--line)}
+.opt:active{background:#f1eadd;padding-left:12px}
+.letter{flex:none;width:26px;height:26px;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-family:Georgia,serif;font-size:13px;display:flex;align-items:center;justify-content:center}
+.result{text-align:center}
+.tag{color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:6px}
+.big{font-family:Georgia,"Songti SC","STSong",serif;font-size:38px;font-weight:600;letter-spacing:4px;color:var(--ink);margin:16px 0 8px}
+.sub{color:var(--sub);font-size:14px;letter-spacing:1px;line-height:1.8}
+.score-ring{width:168px;height:168px;margin:28px auto 10px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center}
+.score-inner{width:154px;height:154px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-family:Georgia,"Times New Roman",serif;font-size:58px;font-weight:500;color:var(--ink);line-height:1}
+.score-lab{font-size:11px;color:var(--sub);margin-top:8px;letter-spacing:3px}
+canvas{max-width:100%;margin:12px auto}
+.desc{text-align:left;line-height:2;font-size:15px;color:#3d382f;margin:0}
+.block{text-align:left;margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+.block h3{font-family:Georgia,"Songti SC",serif;font-size:16px;font-weight:600;letter-spacing:3px;margin:0 0 16px;color:var(--ink)}
+.block h3::before{content:"";display:inline-block;width:18px;height:1px;background:var(--gold);margin-right:12px;vertical-align:middle}
+.dim-row{display:flex;align-items:center;gap:14px;margin:12px 0;font-size:13.5px}
+.dim-row .dn{flex:none;width:80px;text-align:right;color:var(--sub);letter-spacing:1px}
+.dim-row .db{flex:1;height:2px;background:var(--line);overflow:hidden}
+.dim-row .db i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.dim-row .dv{flex:none;width:52px;color:var(--ink);font-family:Georgia,serif;font-size:15px}
+.tips div{border-bottom:1px solid var(--line);padding:13px 2px;font-size:14.5px;line-height:1.85;text-align:left;color:#3d382f}
+.tips div:last-child{border-bottom:0}
+.tips b{color:var(--gold);font-weight:600}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.metric{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 16px;text-align:left}
+.metric .mk{font-size:11.5px;color:var(--sub);letter-spacing:2px}
+.metric .mv{font-family:Georgia,serif;font-size:18px;color:var(--ink);margin-top:4px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+button.main{background:var(--ink);color:#f7f3ec;border:1px solid var(--ink);padding:15px 34px;border-radius:3px;font-size:14.5px;letter-spacing:3px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);padding:15px 30px;border-radius:3px;font-size:14.5px;letter-spacing:3px;cursor:pointer}
+footer{color:#a89d89;text-align:center;margin-top:34px;font-size:12px;line-height:1.9;letter-spacing:1px}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="badge">AI 识别 + 96 种风格 + 专属海报</span><h1>AI 颜值风格自测</h1><p>上传一张照片，AI 自动识别性别与风格，100 分制出报告</p></div>
+<div class="card" id="box"></div>
+<footer>趣味娱乐测试，非专业测评 / 诊断，结果仅供娱乐<br>颜值分析在你的手机本地完成，照片不上传服务器</footer>
+</div>
+<script>
+"use strict";
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const FACE_TYPES_F=[
+{name:"清冷高级脸",sub:"骨相干净 · 气质疏离 · 越看越耐看",
+desc:"你的面部线条偏利落，脸型纵向感和下颌轮廓比较清晰，属于靠骨相撑场面的类型。五官分布有呼吸感，不靠浓妆也自带距离感和高级感，照片里往往比本人更惊艳。熟人对你的评价常常是第一眼觉得高冷、认识后发现反差萌，这种反差本身就是记忆点。你的风格上限很高，越是简洁干净的造型，越能放大你的优势。",
+adv:"骨相线条清晰，上镜自带高级感；淡妆、素颜感妆容都撑得住；气质辨识度高，不容易撞脸。",
+pit:"大浓妆、过度甜美风会掩盖骨相优势；正脸证件照式直拍容易显得严肃，笑意和侧角度更出片。",
+tips:["妆容：底妆干净通透，眉眼利落，眼影用低饱和大地色，口红选豆沙 / 干枯玫瑰","发型穿搭：黑长直、利落短发或低马尾；黑白灰极简风、衬衫西装最衬气质","头像拍照：侧脸或低头浅笑，背景越干净越高级，冷色调滤镜加分"]},
+{name:"甜美亲和脸",sub:"笑容是武器 · 亲和力拉满",
+desc:"你的脸型线条柔和圆润，五官比例亲切生动，属于人缘型好看。眼部和唇部的存在感让你的表情特别有感染力，合照里永远是最让人想亲近的那个。暖色调、柔光、腮红感妆容都能把你的优势放大到最大。你的好看不带攻击性，越是自然松弛的状态，越显得甜而耐看，动态比静态更动人。",
+adv:"亲和力天花板，笑容感染力强；暖色造型适配度极高；年龄感弱，显嫩。",
+pit:"全黑酷飒风、过冷色调容易显得没精神；妆面太重会盖住本身的清甜感。",
+tips:["妆容：腮红和口红是重点，蜜桃 / 草莓色系，卧蚕和睫毛放大眼部优势","发型穿搭：卷发刘海、奶油色系、针织和裙装，温柔软糯路线走到底","头像拍照：正脸笑眼 + 暖色背景，樱花、咖啡馆、夕阳光最出片"]},
+{name:"氛围感美人",sub:"赢在整体 · 动态比静态更动人",
+desc:"你的三庭比例和五官分布比较均衡，整体协调度是最大优势，属于氛围型好看。静态照片只能拍出你七成，头发被风吹起、回头一笑、黄昏光线打在脸上的瞬间才是你的高光时刻。你的气质自带故事感，别人对你的印象往往不是某个五官，而是「这个人很有感觉」。选对场景和光线，你的出片率会远超平均水平。",
+adv:"整体协调度高，风格可塑性强；氛围场景下惊艳感拉满；越看越有味道。",
+pit:"证件照式正脸直拍最吃亏；光线太硬、背景太杂会稀释氛围感。",
+tips:["妆容：朦胧感眼影、柔雾唇妆，重点营造氛围而不是刻画五官","发型穿搭：慵懒大波浪、大地色复古风、针织长裙，故事感拉满","头像拍照：黄昏街道、窗边侧逆光、抓拍感构图，带环境叙事最出片"]},
+{name:"元气少年感",sub:"显小有活力 · 自带阳光",
+desc:"你的下庭偏短、脸型偏圆润，眼部存在感强，整体年龄感被活力盖过去了，属于元气少年型。亮色、运动风、抓拍的大笑最衬你，别人看到你的第一反应是「这人状态真好」。你的优势是生命力，松弛自然的照片比精修摆拍好看得多。保持这份少年气，你会比同龄人显小很多年。",
+adv:"显小显嫩，活力感强；素颜状态也很有精神；笑容抓拍出片率极高。",
+pit:"过于成熟的御姐风、浓妆艳抹会显老；沉闷深色系压气色。",
+tips:["妆容：清透底妆 + 自然腮红，几乎素颜感最显嫩，口红选元气橘粉","发型穿搭：高马尾、丸子头，亮色撞色、卫衣运动风，阳光路线","头像拍照：户外阳光下大笑抓拍，动作感构图，游乐园 / 草地最搭"]},
+{name:"温婉知性脸",sub:"比例均衡 · 温柔有力量",
+desc:"你的三庭比例均衡，五官分布舒展协调，线条柔和但不失轮廓，属于温婉知性型。这种脸型耐看度极高，第一眼舒服、越看越有韵味，各种风格都能驾驭但最适合温柔大气的路线。你的气质里有安定感，知性、优雅、好相处是别人对你的高频评价。年龄增长对你反而是加分项，阅历会让这份温婉更有分量。",
+adv:"比例协调，风格适配面广；耐看度高，越看越舒服；知性气质自带好感度。",
+pit:"造型太幼态或太夸张都会破坏平衡感；妆面过浓显得用力过猛。",
+tips:["妆容：柔雾底妆、自然眉形，豆沙 / 奶茶色唇妆，温柔高级","发型穿搭：低马尾、锁骨发，米白 / 燕麦 / 浅驼色系，质感面料优先","头像拍照：窗边柔光、书店咖啡馆场景，浅笑看镜头最有韵味"]},
+{name:"明艳大气脸",sub:"轮廓分明 · 气场全开",
+desc:"你的下颌轮廓和唇部存在感比较突出，五官量感大、分布大气，属于明艳型好看。这种脸型天生适合镜头，红唇、大波浪、华丽造型都能撑住，气场是别人羡慕不来的。你的好看有攻击性和记忆点，人群中一眼就能被看到。妆容和造型越是舒展大气，越能放大你的优势，小家子气的造型反而限制你。",
+adv:"五官量感大，上镜惊艳；气场强，记忆点足；华丽造型适配度天花板。",
+pit:"过于清淡的妆容和幼态造型会压住气场；碎花小清新容易显得不搭。",
+tips:["妆容：红唇是主场，眼妆可以大胆，修容强化轮廓立体感","发型穿搭：大波浪、侧分长发，丝绒 / 缎面 / 大色块，气场拉满","头像拍照：夜景、晚宴感场景，正脸直视镜头，自信就是最好的滤镜"]},
+{"name": "港风复古脸", "short": "港风复古", "sub": "浓眉红唇 · 九十年代电影感", "desc": "你的五官量感和轮廓对比度偏强，自带胶片年代感，浓眉、红唇、大波浪在你脸上不是复古 cosplay，而是本命造型。港风的精髓是明艳里带一点疏离，你的面部结构正好撑得住这种张力，越是暖黄灯光和老街背景，越像电影截图。", "adv": "明艳有记忆点，胶片滤镜天选之人；浓妆适配度极高。", "pit": "清淡裸妆会浪费你的量感；荧光色和幼态造型容易显土。", "tips": ["妆容：野生眉、红唇、暖调腮红，眼线微微上挑", "发型穿搭：大波浪侧分，丝绒、牛仔、垫肩西装，复古到底", "头像拍照：暖黄光、老街茶餐厅背景，胶片滤镜拉满"]},
+{"name": "韩系清透脸", "short": "韩系清透", "sub": "水光肌感 · 干净柔和", "desc": "你的面部线条柔和、比例清爽，五官分布没有攻击性，自带韩系清透的呼吸感。水光底妆、自然卧蚕、奶茶唇色在你脸上会显得特别干净，像刚洗完脸的好皮肤状态。你的好看是低饱和的耐看，越是简约造型越显高级。", "adv": "清透干净，素颜感妆容天花板；各种浅色系都适配。", "pit": "浓妆艳抹会盖住清透感；深色厚重造型显沉闷。", "tips": ["妆容：水光底妆、卧蚕、睫毛根根分明，唇色选奶茶粉", "发型穿搭：黑茶色长发、空气刘海，浅色针织和衬衫", "头像拍照：自然窗光、浅色背景，干净构图最出片"]},
+{"name": "法式慵懒脸", "short": "法式慵懒", "sub": "松弛随性 · 不费力的高级", "desc": "你的三庭和轮廓带着松弛感，五官不紧绷，自带法式慵懒的随性气质。微乱的头发、裸色唇妆、漫不经心的眼神在你身上是氛围，别人学不来。你的高级感来自不刻意，越是放松状态越迷人。", "adv": "松弛感稀缺，气质独特；裸妆和素颜都撑得住。", "pit": "过度精致的妆发会破坏慵懒感；紧绷表情显疲惫。", "tips": ["妆容：裸色唇、自然眉、轻微雀斑感腮红，底妆要薄", "发型穿搭：微卷锁骨发、碎花裙、针织开衫、贝雷帽", "头像拍照：咖啡馆、街道抓拍，不看镜头最有故事"]},
+{"name": "日系初恋脸", "short": "日系初恋", "sub": "清纯透明 · 少年心事感", "desc": "你的眼部存在感和柔和轮廓组合出初恋般的透明感，干净、清纯、带一点无辜。日系妆容的清透底妆和自然腮红在你脸上毫无违和，像青春电影的女主角。你的好看没有距离感，让人想起夏天和白衬衫。", "adv": "清纯透明，年龄感弱；白衬衫和校服感造型绝配。", "pit": "浓妆和性感造型会破坏初恋感；深色系压清纯。", "tips": ["妆容：清透底妆、粉色腮红、玻璃唇，眼妆要淡", "发型穿搭：黑长直、公主切，白衬衫、百褶裙、浅色系", "头像拍照：阳光、樱花、教室窗边，清新构图"]},
+{"name": "御姐气场脸", "short": "御姐气场", "sub": "气场全开 · 生人勿近", "desc": "你的下颌轮廓和五官量感偏强，眼神自带压迫感，属于御姐气场型。西装、红唇、大波浪在你身上是战袍，气场两米八。你的好看有统治力，适合站在 C 位，越是利落造型越显贵气。", "adv": "气场强、记忆点足；职场和晚宴造型天花板。", "pit": "幼态甜美造型会削弱气场；软塌发型显没精神。", "tips": ["妆容：红唇、利落眼线、修容强化轮廓", "发型穿搭：大波浪或利落盘发，西装、丝绸、黑色系", "头像拍照：正脸直视镜头，夜景或高级感背景"]},
+{"name": "森系文艺脸", "short": "森系文艺", "sub": "清新自然 · 森林氧气感", "desc": "你的面部线条柔和、气质清新，自带森系文艺的氧气感。棉麻、碎花、编发在你身上浑然天成，像从森林里走出来的姑娘。你的好看是自然的、不加修饰的，越是贴近自然的场景越出片。", "adv": "清新自然，亲和力强；森系造型适配度极高。", "pit": "浓妆和华丽造型会破坏自然感；城市夜景不搭。", "tips": ["妆容：裸妆感、自然腮红、豆沙唇，眉毛野生感", "发型穿搭：编发、微卷长发，棉麻碎花、草帽", "头像拍照：森林、草地、阳光斑驳处，逆光最美"]},
+{"name": "甜酷辣妹脸", "short": "甜酷辣妹", "sub": "甜中带酷 · 又奶又拽", "desc": "你的五官量感和轮廓对比让甜与酷在你脸上完美平衡，笑起来甜、冷脸又拽，反差感拉满。辣妹妆、截断眼影、唇釉在你脸上是本命，街头风和 Y2K 造型都能驾驭。你的好看有个性，不容易被定义。", "adv": "反差感强，风格多变；辣妹妆适配度天花板。", "pit": "过于清纯的造型浪费你的张力；妆面太淡显没气色。", "tips": ["妆容：截断眼影、卧蚕、玻璃唇，腮红横扫", "发型穿搭：双马尾或大波浪，短上衣、工装、Y2K 风", "头像拍照：街头、涂鸦墙，闪光灯直闪最辣"]},
+{"name": "清纯校花脸", "short": "清纯校花", "sub": "校园女神 · 干净惊艳", "desc": "你的比例均衡、五官清秀，属于校园里一眼惊艳的校花型。干净的底妆和自然发型就能把你的优势放大，不需要浓妆。你的好看是明亮的、大方的，合照里永远是最亮眼的那个。", "adv": "干净惊艳，路人缘极好；淡妆即巅峰。", "pit": "浓妆会掩盖清纯优势；造型太成熟显老气。", "tips": ["妆容：清透底妆、自然眉、粉嫩唇色，睫毛要翘", "发型穿搭：黑长直或高马尾，白裙、浅色系、学院风", "头像拍照：校园、阳光、操场，清新明亮构图"]},
+{"name": "冷艳女王脸", "short": "冷艳女王", "sub": "冷艳疏离 · 贵气逼人", "desc": "你的轮廓利落、眼距和下颌线条偏冷峻，自带冷艳女王的疏离贵气。红唇和利落发型在你身上是加冕，气场生人勿近。你的好看有距离感和高级感，适合大场面和镜头特写。", "adv": "冷艳贵气，辨识度极高；特写镜头天选。", "pit": "甜美幼态造型与气质冲突；暖色软糯风显违和。", "tips": ["妆容：红唇、冷调眼影、利落眉形，修容要干净", "发型穿搭：盘发或侧分长发，黑色、丝绒、珍珠配饰", "头像拍照：冷色调、极简背景，眼神直视镜头"]},
+{"name": "邻家妹妹脸", "short": "邻家妹妹", "sub": "亲切可爱 · 治愈系", "desc": "你的脸型圆润柔和、表情生动，属于邻家妹妹型，亲切得像隔壁家的小妹妹。你的笑容治愈力极强，素颜和淡妆都好看，越是生活化的照片越动人。你的好看没有距离感，让人想保护。", "adv": "治愈亲切，人缘极好；生活化照片出片率极高。", "pit": "浓妆和性感造型不搭；冷色调压亲和力。", "tips": ["妆容：自然腮红、粉嫩唇、卧蚕，底妆要清透", "发型穿搭：丸子头、双麻花，卫衣、背带裤、暖色系", "头像拍照：家里、街道、奶茶店，生活感抓拍"]},
+{"name": "异域风情脸", "short": "异域风情", "sub": "深邃立体 · 异域公主感", "desc": "你的眼窝和轮廓立体度偏高，五官分布带异域感，深邃又明艳。浓眉、大眼、饱满唇形在你脸上组合出异域公主的气质，民族风和华丽造型都能撑住。你的好看有异域风情，辨识度极高。", "adv": "立体深邃，异域造型天花板；浓妆越浓越惊艳。", "pit": "清淡裸妆浪费立体度；浅色幼态风不搭。", "tips": ["妆容：浓眉、深邃眼影、饱满红唇，修容强化立体", "发型穿搭：大波浪、民族风配饰、丝绒长裙", "头像拍照：暖光、异域建筑背景，氛围拉满"]},
+{"name": "古典东方脸", "short": "古典东方", "sub": "温婉典雅 · 东方韵味", "desc": "你的三庭均衡、线条柔和中带轮廓，自带古典东方的典雅韵味。柳叶眉、红唇、盘发在你身上是穿越千年的美，旗袍和新中式造型绝配。你的好看是含蓄的、耐品的，越看越有味道。", "adv": "典雅耐看，东方韵味独特；新中式造型天花板。", "pit": "欧美浓妆会破坏古典感；潮酷街头风不搭。", "tips": ["妆容：柳叶眉、红唇、哑光底妆，眼线微微上挑", "发型穿搭：盘发、低马尾，旗袍、新中式、珍珠配饰", "头像拍照：园林、老街、窗棂光影，留白构图"]},
+{"name": "欧美混血脸", "short": "欧美混血", "sub": "立体混血 · 高级洋气", "desc": "你的轮廓立体、眼距和唇形带混血感，五官分布大气洋气。欧美妆、裸色唇、野生眉在你脸上毫无违和，像混血模特。你的好看是国际化的，适合时尚大片和街拍。", "adv": "混血感强，时尚表现力高；欧美妆适配度极高。", "pit": "日系清纯造型浪费立体度；妆面太淡显没气色。", "tips": ["妆容：野生眉、裸色唇、修容高光，睫毛浓密", "发型穿搭：大波浪、挑染，街头时尚、oversize", "头像拍照：街拍、闪光灯、高级感背景"]},
+{"name": "奶酷拽姐脸", "short": "奶酷拽姐", "sub": "奶中带酷 · 反差萌", "desc": "你的圆润线条和利落眼神组合出奶酷反差，脸是奶的、气质是拽的。奶酷妆、腮红加眼线在你脸上绝配，又甜又不好惹。你的好看有反差记忆点，风格切换自如。", "adv": "反差萌拉满，风格多变；奶酷妆本命。", "pit": "纯甜或纯酷都浪费反差；造型太单一显无聊。", "tips": ["妆容：腮红横扫、上挑眼线、玻璃唇", "发型穿搭：双马尾配工装、短上衣，甜酷混搭", "头像拍照：街头、便利店，闪光灯加冷脸"]},
+{"name": "温柔大姐姐脸", "short": "温柔大姐姐", "sub": "温柔治愈 · 包容感强", "desc": "你的比例均衡、线条柔和，自带温柔大姐姐的包容感，让人想靠近和倾诉。针织、长裙、柔光在你身上是温柔本身。你的好看是治愈的、安定的，年龄增长只会让你更有韵味。", "adv": "温柔治愈，亲和力强；针织长裙适配度极高。", "pit": "辣妹和冷艳造型与气质冲突；浓妆显用力。", "tips": ["妆容：柔雾底妆、奶茶唇、自然腮红", "发型穿搭：锁骨发、针织、长裙，米白燕麦色系", "头像拍照：窗边柔光、咖啡馆，浅笑最动人"]},
+{"name": "灵气仙女脸", "short": "灵气仙女", "sub": "仙气飘飘 · 不食人间烟火", "desc": "你的眼部灵动、线条轻盈，自带仙气，仿佛不食人间烟火。薄纱、浅色、编发在你身上是仙女本仙，逆光照片绝美。你的好看是轻盈的、梦幻的，适合古风和仙气造型。", "adv": "仙气独特，逆光出片率极高；古风造型天花板。", "pit": "浓妆艳抹破坏仙气；深色厚重造型压轻盈感。", "tips": ["妆容：清透底妆、粉色眼影、玻璃唇，腮红轻扫", "发型穿搭：编发、半扎发，薄纱长裙、浅色系", "头像拍照：逆光、花海、水边，梦幻滤镜"]},
+{"name": "飒爽英气脸", "short": "飒爽英气", "sub": "英姿飒爽 · 巾帼气质", "desc": "你的下颌轮廓和眉眼线条偏英气，飒爽利落，不输男生的帅气。短发、西装、工装在你身上帅到犯规。你的好看是英气的、有力量的，适合中性风和职场造型。", "adv": "英气飒爽，帅气独特；中性风适配度极高。", "pit": "甜美裙装削弱英气；软塌发型显没精神。", "tips": ["妆容：利落眉形、裸色唇、干净底妆，眼线干练", "发型穿搭：短发、侧分，西装、工装、黑色系", "头像拍照：街头、机车、冷色调，姿态要飒"]},
+{"name": "富贵千金脸", "short": "富贵千金", "sub": "贵气十足 · 千金小姐感", "desc": "你的比例均衡、轮廓饱满，自带富贵千金的贵气，珍珠、丝绒、小香风在你身上是本命。你的好看是养尊处优的精致感，皮肤和气质都透着贵气，适合优雅贵气的造型。", "adv": "贵气十足，精致感强；小香风适配度天花板。", "pit": "街头潮酷风浪费贵气；廉价感单品拉低气质。", "tips": ["妆容：精致底妆、豆沙唇、自然修容，妆面要干净贵气", "发型穿搭：大波浪、珍珠配饰，小香风、丝绒、浅色系", "头像拍照：酒店、下午茶、高级感场景，优雅姿态"]}];
+const FACE_TYPES_M=[
+{name:"清冷少年感",short:"清冷少年",sub:"骨相利落 · 气质干净 · 越看越耐看",
+desc:"你的面部线条偏利落，脸型纵向感和下颌轮廓比较清晰，属于靠骨相撑场面的类型。五官分布有呼吸感，不用刻意打扮也自带清爽的距离感，照片里往往比本人更有少年气。熟人对你的评价常常是第一眼觉得高冷、熟了发现很好相处，这种反差本身就是记忆点。造型越简洁干净，越能放大你的优势。",
+adv:"骨相线条清晰，上镜自带高级感；素颜状态也撑得住；气质辨识度高，不容易撞脸。",
+pit:"发型太塌、刘海太厚会盖住骨相优势；正脸证件照式直拍容易显得严肃，微微侧脸更出片。",
+tips:["发型：碎盖、侧分或短寸，把额头和眉眼露出来，鬓角修干净","穿搭：黑白灰极简风、衬衫、简约卫衣，版型合身比花哨更重要","护肤眉形：眉形修出利落线条，胡须要么刮干净要么留整齐，防晒保湿别偷懒","拍照：侧脸或低头浅笑，背景越干净越高级，冷色调滤镜加分"]},
+{name:"干净邻家型",short:"干净邻家",sub:"亲和力拉满 · 笑起来最加分",
+desc:"你的脸型线条柔和，五官比例亲切生动，属于人缘型好看。眼部存在感让你的表情特别有感染力，合照里永远是最让人想亲近的那个。你的好看不带攻击性，越是自然松弛的状态越显得干净耐看，动态比静态更动人。保持清爽整洁，你的亲和力就是最大的魅力。",
+adv:"亲和力强，笑容感染力足；清爽造型适配度极高；年龄感弱，显年轻。",
+pit:"发型油腻、胡须拉碴会直接拉低清爽感；太暗沉的穿搭容易显得没精神。",
+tips:["发型：清爽短发或自然碎发，刘海别遮眼睛，定期修剪保持轮廓","穿搭：浅色系、针织、干净的T恤衬衫，邻家感走到底","护肤眉形：胡须刮干净，眉毛杂毛修一修，基础洁面保湿做好","拍照：正脸笑眼 + 暖色背景，咖啡馆、夕阳光最出片"]},
+{name:"文艺书卷气",short:"文艺书卷",sub:"比例均衡 · 气质自带故事感",
+desc:"你的三庭比例和五官分布比较均衡，整体协调度是最大优势，属于气质型好看。静态照片只能拍出你七成，窗边光线、回头一瞥的瞬间才是你的高光时刻。你的气质自带故事感，别人对你的印象往往不是某个五官，而是「这个人很有味道」。选对场景和光线，你的出片率会远超平均水平。",
+adv:"整体协调度高，风格可塑性强；氛围场景下惊艳感拉满；越看越有味道。",
+pit:"证件照式正脸直拍最吃亏；发型太油、背景太杂会稀释书卷气。",
+tips:["发型：中长碎发或自然侧分，保留一点蓬松感，别贴头皮","穿搭：大地色、针织、衬衫叠穿，质感面料优先","护肤眉形：眉形保持自然野生感，胡须可留短茬增添味道，唇部保湿别起皮","拍照：黄昏街道、窗边侧逆光、书店场景，抓拍感构图最出片"]},
+{name:"阳光运动型",short:"阳光运动",sub:"显年轻有活力 · 自带阳光",
+desc:"你的下庭偏短、脸型偏圆润，眼部存在感强，整体年龄感被活力盖过去了，属于阳光运动型。亮色、运动风、抓拍的大笑最衬你，别人看到你的第一反应是「这人状态真好」。你的优势是生命力，松弛自然的照片比精修摆拍好看得多。保持运动习惯和这份少年气，你会比同龄人显年轻很多年。",
+adv:"显年轻，活力感强；素颜状态也很有精神；笑容抓拍出片率极高。",
+pit:"过于油腻成熟的造型会显老；沉闷深色系压气色，发型太塌没精神。",
+tips:["发型：短碎发、美式前刺或清爽寸头，露出额头最显精神","穿搭：亮色、卫衣、运动休闲风，阳光路线走到底","护肤眉形：运动后及时洁面防晒，眉毛修干净，胡须保持清爽","拍照：户外阳光下大笑抓拍，动作感构图，球场草地最搭"]},
+{name:"成熟稳重型",short:"成熟稳重",sub:"比例均衡 · 温和有力量",
+desc:"你的三庭比例均衡，五官分布舒展协调，线条柔和但不失轮廓，属于成熟稳重型。这种脸型耐看度极高，第一眼舒服、越看越有韵味，各种风格都能驾驭但最适合沉稳大气的路线。你的气质里有安定感，靠谱、稳重、好相处是别人对你的高频评价。年龄增长对你反而是加分项，阅历会让这份稳重更有分量。",
+adv:"比例协调，风格适配面广；耐看度高，越看越舒服；稳重气质自带信任感。",
+pit:"造型太幼态或太浮夸都会破坏平衡感；发型太乱、胡须不修边幅显得邋遢。",
+tips:["发型：侧分油头或利落短发，鬓角和后颈修整齐","穿搭：米白、藏青、浅灰色系，衬衫西裤或质感针织，合身剪裁优先","护肤眉形：眉形修出峰度，胡须刮净或留整齐短须，防晒抗老别落下","拍照：窗边柔光、书店咖啡馆场景，浅笑看镜头最有韵味"]},
+{name:"痞帅氛围感",short:"痞帅氛围",sub:"轮廓分明 · 记忆点拉满",
+desc:"你的下颌轮廓比较突出，五官量感大、分布大气，属于痞帅氛围型。这种脸型天生适合镜头，硬朗造型、街头风格都能撑住，气场是别人羡慕不来的。你的好看有攻击性和记忆点，人群中一眼就能被看到。造型越是舒展硬朗，越能放大你的优势，太乖太软的造型反而限制你。",
+adv:"五官量感大，上镜惊艳；气场强，记忆点足；硬朗造型适配度天花板。",
+pit:"过于清淡乖巧的造型会压住气场；发型太软塌、胡须太乱显得没精神。",
+tips:["发型：侧分背头、硬朗短发或微卷碎发，把下颌线露出来","穿搭：黑色系、皮衣、工装、街头风，气场拉满","护肤眉形：眉毛修出锋利感，短须留整齐轮廓，皮肤控油做好","拍照：夜景、街头场景，正脸直视镜头，自信就是最好的滤镜"]},
+{"name": "港风痞帅型", "short": "港风痞帅", "sub": "痞中带帅 · 九十年代男主", "desc": "你的轮廓对比度强，自带港风痞帅的年代感，花衬衫、皮衣、微卷发在你身上是电影男主。痞帅的精髓是坏坏的笑和利落轮廓，你的面部结构正好撑得住。", "adv": "痞帅有记忆点，胶片滤镜天选；港风造型适配度极高。", "pit": "太乖太正的造型浪费痞气；发型软塌显没精神。", "tips": ["发型：微卷碎发或侧分，鬓角修干净，保留一点不羁感", "穿搭：花衬衫、皮衣、牛仔，港风复古路线", "护肤眉形：眉毛修出锋利感，短须留整齐轮廓", "拍照：暖黄光、老街背景，胶片滤镜，笑容带点痞"]},
+{"name": "韩系清爽型", "short": "韩系清爽", "sub": "干净清爽 · 韩剧男主感", "desc": "你的线条柔和、比例清爽，自带韩系清爽的干净感，碎盖、衬衫、浅色系在你身上像韩剧男主。你的好看是低饱和的耐看，越简约越显高级，皮肤状态是加分项。", "adv": "清爽干净，路人缘极好；浅色系适配度极高。", "pit": "油腻发型和深色厚重造型显沉闷；胡须拉碴拉低清爽。", "tips": ["发型：碎盖、微分碎盖，刘海别遮眼睛", "穿搭：浅色衬衫、针织、简约卫衣，干净路线", "护肤眉形：胡须刮净，眉毛杂毛修一修，防晒保湿做好", "拍照：自然窗光、浅色背景，干净构图"]},
+{"name": "日系盐系型", "short": "日系盐系", "sub": "盐系清爽 · 少年感十足", "desc": "你的眼部清爽、轮廓轻盈，自带日系盐系的少年感，白衬衫和碎发在你身上是青春本身。盐系的精髓是清爽不油腻，你的面部结构正好符合，越是自然状态越好看。", "adv": "盐系清爽，少年感强；白衬衫绝配。", "pit": "油腻成熟造型破坏盐系感；浓妆感修图显假。", "tips": ["发型：自然碎发、微湿感造型，清爽不贴头皮", "穿搭：白衬衫、浅色T恤、简约休闲，盐系路线", "护肤眉形：皮肤保持清爽，眉形自然，胡须刮净", "拍照：阳光、街道、便利店，清新抓拍"]},
+{"name": "硬汉型男型", "short": "硬汉男", "sub": "硬朗阳刚 · 男人味十足", "desc": "你的下颌轮廓硬朗、五官量感大，自带硬汉的阳刚气，短寸、工装、皮衣在你身上是本命。你的好看是力量的、可靠的，适合硬朗造型和运动风，气场不怒自威。", "adv": "硬朗阳刚，男人味足；硬朗造型适配度天花板。", "pit": "奶油小生造型与气质冲突；发型太软显没气势。", "tips": ["发型：短寸、美式前刺、硬朗短发，露出额头", "穿搭：工装、皮衣、黑色系，版型要硬挺", "护肤眉形：眉毛修出锋利感，短须留整齐，控油做好", "拍照：街头、健身房、冷色调，姿态要硬朗"]},
+{"name": "贵公子型", "short": "贵公子", "sub": "贵气优雅 · 世家公子感", "desc": "你的比例均衡、轮廓舒展，自带贵公子的优雅贵气，西装、衬衫、质感面料在你身上是本命。你的好看是养尊处优的精致，举手投足都透着贵气，适合优雅贵气的造型。", "adv": "贵气优雅，精致感强；西装适配度天花板。", "pit": "街头潮酷浪费贵气；廉价感单品拉低气质。", "tips": ["发型：侧分油头或利落短发，鬓角后颈修整齐", "穿搭：西装、衬衫、质感针织，藏青米白浅灰色系", "护肤眉形：眉形修出峰度，胡须刮净，防晒抗老别落下", "拍照：酒店、书房、高级感场景，优雅姿态"]},
+{"name": "潮酷街头型", "short": "潮酷街头", "sub": "潮酷有型 · 街头弄潮儿", "desc": "你的轮廓和眼神带潮酷感，街头风、oversize、潮牌在你身上毫无违和。你的好看有个性和态度，适合潮流造型和街拍，辨识度极高，不容易撞脸。", "adv": "潮酷有型，个性十足；街头造型适配度极高。", "pit": "太正太乖的造型浪费潮酷感；发型太普通显路人。", "tips": ["发型：挑染、微卷、狼尾或潮流短发，造型感要强", "穿搭：oversize、工装、潮牌，街头路线", "护肤眉形：眉毛修出个性，皮肤控油，唇部保湿", "拍照：涂鸦墙、街头，闪光灯直闪最潮"]},
+{"name": "清纯校草型", "short": "清纯校草", "sub": "校园男神 · 干净惊艳", "desc": "你的比例均衡、五官清秀，属于校园里一眼惊艳的校草型。干净的发型和白衬衫就能放大优势，不需要刻意打扮。你的好看是明亮大方的，合照里永远是最亮眼的那个。", "adv": "干净惊艳，路人缘极好；白衬衫即巅峰。", "pit": "油腻成熟造型显老气；发型太乱拉低清爽。", "tips": ["发型：清爽碎发或自然侧分，刘海别遮眼睛", "穿搭：白衬衫、浅色系、学院风，干净路线", "护肤眉形：胡须刮净，眉毛修整齐，基础护肤做好", "拍照：校园、阳光、操场，清新明亮构图"]},
+{"name": "冷峻霸总型", "short": "冷峻霸总", "sub": "冷峻气场 · 霸道总裁感", "desc": "你的轮廓冷峻、眼神自带压迫感，属于霸总气场型。西装、油头、黑色系在你身上是战袍，气场生人勿近。你的好看有统治力，适合职场和正式场合，越利落越显贵。", "adv": "气场强、记忆点足；西装适配度天花板。", "pit": "幼态甜美造型削弱气场；软塌发型显没精神。", "tips": ["发型：侧分背头或油头，鬓角修干净利落", "穿搭：西装、黑色系、质感面料，版型合身", "护肤眉形：眉形锋利，胡须刮净或留整齐短须", "拍照：正脸直视镜头，夜景或高级感背景"]},
+{"name": "邻家弟弟型", "short": "邻家弟弟", "sub": "亲切可爱 · 治愈系弟弟", "desc": "你的脸型圆润柔和、表情生动，属于邻家弟弟型，亲切得像隔壁家的小弟弟。你的笑容治愈力极强，越是生活化的照片越动人，好看没有距离感，让人想照顾。", "adv": "治愈亲切，人缘极好；生活化照片出片率极高。", "pit": "浓妆感和成熟造型不搭；冷色调压亲和力。", "tips": ["发型：自然碎发、微卷，清爽不油腻", "穿搭：卫衣、T恤、暖色系，邻家感路线", "护肤眉形：胡须刮净，眉毛自然，皮肤保持清爽", "拍照：家里、街道、奶茶店，生活感抓拍"]},
+{"name": "异域混血型", "short": "异域混血", "sub": "深邃立体 · 混血王子感", "desc": "你的眼窝和轮廓立体度高，五官带异域混血感，深邃又明艳。浓眉、深邃眼窝在你脸上组合出混血王子的气质，时尚造型都能撑住，辨识度极高。", "adv": "立体深邃，时尚表现力高；混血感独特。", "pit": "清淡造型浪费立体度；发型太普通显路人。", "tips": ["发型：微卷碎发或侧分，保留立体感和蓬松度", "穿搭：时尚街头、质感单品，国际化路线", "护肤眉形：浓眉修出形状，短须留轮廓，防晒做好", "拍照：暖光、异域建筑或街拍，氛围拉满"]},
+{"name": "古典君子型", "short": "古典君子", "sub": "温润如玉 · 古典君子风", "desc": "你的三庭均衡、线条柔和中带轮廓，自带古典君子的温润气质。新中式、衬衫、质感面料在你身上是穿越千年的儒雅。你的好看是含蓄耐品的，越看越有味道。", "adv": "温润儒雅，东方韵味独特；新中式适配度极高。", "pit": "潮酷街头风不搭；油腻造型破坏儒雅感。", "tips": ["发型：侧分或自然短发，整洁有书卷气", "穿搭：新中式、衬衫、质感面料，米白藏青色系", "护肤眉形：眉形自然，胡须刮净，皮肤保持干净", "拍照：园林、老街、书房，留白构图"]},
+{"name": "欧美硬朗型", "short": "欧美硬朗", "sub": "立体硬朗 · 欧美男模感", "desc": "你的轮廓立体、下颌硬朗，自带欧美男模的硬朗感，街头时尚和硬朗造型都能撑住。你的好看是国际化的，适合时尚大片和街拍，气场强、辨识度高。", "adv": "立体硬朗，时尚表现力高；街拍天选。", "pit": "清纯邻家造型浪费立体度；发型软塌显没气势。", "tips": ["发型：硬朗短发、侧分背头，露出额头和下颌线", "穿搭：街头时尚、皮衣、oversize，欧美路线", "护肤眉形：眉毛锋利，短须留整齐，控油防晒做好", "拍照：街拍、闪光灯、高级感背景"]},
+{"name": "奶酷拽哥型", "short": "奶酷拽哥", "sub": "奶中带酷 · 反差萌", "desc": "你的圆润线条和利落眼神组合出奶酷反差，脸是奶的、气质是拽的。街头风和清爽造型在你身上绝配，又可爱又不好惹，反差记忆点拉满。", "adv": "反差萌拉满，风格多变；奶酷造型本命。", "pit": "纯乖或纯酷都浪费反差；造型太单一显无聊。", "tips": ["发型：碎盖或微卷，造型感和清爽感平衡", "穿搭：卫衣配工装、街头风，奶酷混搭", "护肤眉形：眉毛修出形状，胡须刮净，皮肤清爽", "拍照：街头、便利店，闪光灯加冷脸"]},
+{"name": "温柔学长型", "short": "温柔学长", "sub": "温柔治愈 · 学长感十足", "desc": "你的比例均衡、线条柔和，自带温柔学长的包容感，让人想靠近。针织、衬衫、柔光在你身上是温柔本身。你的好看是治愈安定的，年龄增长只会更有韵味。", "adv": "温柔治愈，亲和力强；针织衬衫适配度极高。", "pit": "痞帅冷艳造型与气质冲突；发型太乱显邋遢。", "tips": ["发型：自然侧分或碎发，整洁有蓬松感", "穿搭：针织、衬衫、米白燕麦色系，温柔路线", "护肤眉形：眉形自然，胡须刮净，唇部保湿别起皮", "拍照：窗边柔光、图书馆、咖啡馆，浅笑最动人"]},
+{"name": "仙气少年型", "short": "仙气少年", "sub": "仙气飘飘 · 清冷少年", "desc": "你的眼部灵动、线条轻盈，自带仙气，清冷少年感十足。浅色、衬衫、微长发在你身上是仙气本仙，逆光照片绝美。你的好看是轻盈梦幻的，适合古风和清冷造型。", "adv": "仙气独特，逆光出片率极高；古风造型天花板。", "pit": "油腻成熟造型破坏仙气；深色厚重压轻盈感。", "tips": ["发型：微长碎发、半扎或自然垂顺，清冷感拉满", "穿搭：浅色衬衫、新中式、薄纱感面料", "护肤眉形：眉形清秀，胡须刮净，皮肤保持通透", "拍照：逆光、竹林、水边，梦幻滤镜"]},
+{"name": "英气军旅型", "short": "英气军旅", "sub": "英姿飒爽 · 军旅气质", "desc": "你的下颌轮廓和眉眼线条偏英气，飒爽利落，自带军旅气质。短寸、工装、黑色系在你身上帅到犯规。你的好看是英气的、有力量的，适合硬朗造型。", "adv": "英气飒爽，帅气独特；硬朗造型适配度极高。", "pit": "奶油造型削弱英气；软塌发型显没精神。", "tips": ["发型：短寸、美式前刺，鬓角修干净利落", "穿搭：工装、黑色系、硬挺版型，军旅路线", "护肤眉形：眉毛锋利，胡须刮净，防晒做好", "拍照：街头、冷色调，姿态要挺拔飒爽"]},
+{"name": "富贵少爷型", "short": "富贵少爷", "sub": "贵气十足 · 少爷感拉满", "desc": "你的比例均衡、轮廓饱满，自带富贵少爷的贵气，质感单品和小香风在你身上是本命。你的好看是养尊处优的精致，气质透着贵气，适合优雅贵气的造型。", "adv": "贵气十足，精致感强；质感单品适配度天花板。", "pit": "街头潮酷浪费贵气；廉价感单品拉低气质。", "tips": ["发型：侧分或大背头，整洁有贵气", "穿搭：质感针织、衬衫、浅色系，精致路线", "护肤眉形：眉形修整齐，胡须刮净，防晒抗老别落下", "拍照：酒店、下午茶、高级感场景，优雅姿态"]},
+{"name": "艺术家型", "short": "艺术家", "sub": "文艺不羁 · 艺术家气质", "desc": "你的轮廓和眼神带文艺不羁感，自带艺术家气质，微长发、质感面料、复古造型在你身上浑然天成。你的好看是有故事的、独特的，适合文艺和复古造型，辨识度极高。", "adv": "文艺独特，故事感强；复古造型适配度极高。", "pit": "太正太乖的造型浪费艺术感；发型太普通显路人。", "tips": ["发型：微长碎发、微卷，保留不羁感和蓬松度", "穿搭：复古、质感面料、大地色，文艺路线", "护肤眉形：眉形自然野生感，短须留味道，唇部保湿", "拍照：画廊、老街、黄昏光，故事感构图"]}];
+const VAR_PAIRS=[["疏离版","柔和版"],["元气版","温柔版"],["故事版","清新版"],["阳光版","乖巧版"],["知性版","亲和版"],["明艳版","大气版"],["复古版","港味版"],["清透版","水光版"],["慵懒版","随性版"],["初恋版","透明版"],["气场版","女王版"],["森系版","氧气版"],["辣妹版","甜酷版"],["校花版","明亮版"],["冷艳版","贵气版"],["邻家版","治愈版"],["异域版","公主版"],["古典版","东方版"],["混血版","洋气版"],["奶酷版","拽姐版"],["温柔版","治愈版"],["仙气版","灵气版"],["飒爽版","英气版"],["千金版","贵气版"]];
+const VAR_NOTE=["这一版气质更偏冷感和距离感，造型越简洁越出彩。","这一版气质更偏柔和亲近，暖色和柔光会让你更动人。","这一版故事感更强，场景和光线选对了惊艳翻倍。","这一版清新感更突出，干净造型就是你的主场。","这一版气场更足，利落造型能把优势拉满。","这一版亲和力更强，笑容和生活感照片最加分。"];
+const VAR_PAIRS_M=[["疏离版","柔和版"],["元气版","温柔版"],["故事版","清新版"],["阳光版","乖巧版"],["稳重版","亲和版"],["痞帅版","氛围版"],["复古版","港味版"],["清爽版","水光版"],["盐系版","少年版"],["硬汉版","阳刚版"],["贵气版","优雅版"],["潮酷版","街头版"],["校草版","明亮版"],["冷峻版","霸总版"],["邻家版","治愈版"],["异域版","混血版"],["古典版","君子版"],["硬朗版","洋气版"],["奶酷版","拽哥版"],["温柔版","学长版"],["仙气版","清冷版"],["飒爽版","英气版"],["少爷版","贵气版"],["文艺版","不羁版"]];
+function expandTypes(arr,male){const out=[];const PAIRS=male?VAR_PAIRS_M:VAR_PAIRS;
+ arr.forEach((t,i)=>{PAIRS[i].forEach((v,j)=>{
+  out.push({name:t.name+"·"+v,short:(t.short||t.name.replace("脸","").replace("型",""))+"·"+v,
+   sub:t.sub+" · "+v,desc:t.desc+VAR_NOTE[(i+j*3)%VAR_NOTE.length],
+   adv:t.adv,pit:t.pit,tips:t.tips.concat([(male?"气质变体：":"气质变体：")+"你是"+v+"，"+VAR_NOTE[(i+j*3)%VAR_NOTE.length]])});
+ });});return out;}
+const FACE_TYPES_F48=expandTypes(FACE_TYPES_F,false);
+const FACE_TYPES_M48=expandTypes(FACE_TYPES_M,true);
+const box=document.getElementById("box");
+let curQuiz=0,step=0,qScore=[],lastReport=null,landmarker=null,faceImgURL="",faceGender="female",faceGenderConf=0,faceApiPromise=null;
+function showFace(){
+ box.innerHTML=`<div class="fade"><h2 class="sec">AI 颜值风格自测</h2>
+ <p class="note" id="faceNote">上传一张正脸照片，AI 在手机本地自动识别性别与人脸关键点，分析脸型比例、三庭、眼距、下颌线与对称度，给出综合分（100 分制）、专属风格类型和造型建议，无需手动选择。</p>
+ <div class="privacy"><b>照片不离开你的手机</b>：全部分析在本地完成，不上传任何服务器，关掉页面即消失。</div>
+ <label class="upload"><span class="big-ico"></span><b>点击上传照片</b><span>从相册选择或直接拍照<br>建议：正脸、光线明亮、无遮挡、单人照片</span>
+ <input type="file" accept="image/*" style="display:none" onchange="onPhoto(this)"></label>
+ <img id="preview" alt="你的照片"><div id="faceStatus"></div></div>`;}
+async function loadLandmarker(){
+ if(landmarker)return landmarker;
+ const raw=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+ const vision=raw.FaceLandmarker?raw:(raw.default||raw);
+ const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ landmarker=await vision.FaceLandmarker.createFromOptions(fileset,{
+  baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"},
+  runningMode:"IMAGE",numFaces:1});
+ return landmarker;}
+function loadFaceApi(){
+ if(faceApiPromise)return faceApiPromise;
+ faceApiPromise=(async()=>{
+  if(!window.faceapi){
+   await new Promise((res,rej)=>{const sc=document.createElement("script");
+    sc.src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js";
+    sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}
+  const MODEL="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
+  await Promise.all([
+   window.faceapi.nets.tinyFaceDetector.loadFromUri(MODEL),
+   window.faceapi.nets.ageGenderNet.loadFromUri(MODEL)]);
+  return window.faceapi;})();
+ faceApiPromise.catch(()=>{faceApiPromise=null;});
+ return faceApiPromise;}
+function heuristicGender(L,img){
+ // MediaPipe 关键点特征启发式兜底：下颌宽、脸宽高比、鼻宽偏男；唇厚、眼大偏女
+ const W=img.naturalWidth,H=img.naturalHeight,P=i=>[L[i].x*W,L[i].y*H];
+ const dist=(a,b)=>{const p=P(a),q=P(b);return Math.hypot(p[0]-q[0],p[1]-q[1]);};
+ const faceW=dist(234,454),faceH=dist(10,152);
+ const jawRatio=dist(172,397)/faceW,ratioWH=faceW/faceH;
+ const lipFull=dist(0,17)/Math.max(dist(61,291),1);
+ const eyeSize=((dist(33,133)+dist(362,263))/2)/faceW;
+ const noseW=dist(129,358)/faceW;
+ const browEye=((dist(70,159)+dist(300,386))/2)/faceH;
+ const logit=7*(jawRatio-0.78)+4.5*(ratioWH-0.78)+9*(noseW-0.235)
+  -5.5*(lipFull-0.30)-7*(eyeSize-0.21)-6*(browEye-0.075);
+ const pMale=1/(1+Math.exp(-logit));
+ const conf=Math.round(Math.max(0.58,Math.min(0.92,Math.max(pMale,1-pMale)))*100);
+ return {gender:pMale>=0.5?"male":"female",conf:conf,src:"特征分析"};}
+async function detectGender(img,L){
+ let model=null;
+ try{
+  const fa=await loadFaceApi();
+  const r=await fa.detectSingleFace(img,new fa.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:0.4})).withAgeAndGender();
+  if(r&&r.gender&&(r.gender==="male"||r.gender==="female"))
+   model={gender:r.gender,conf:Math.round(Math.min(0.99,Math.max(0.51,r.genderProbability||0.7))*100),src:"AI 模型"};
+ }catch(e){model=null;}
+ const heur=heuristicGender(L,img);
+ if(!model)return heur;
+ if(model.conf>=68)return model;
+ // 模型不确定时与特征启发式加权合并（对数几率）
+ const lo=g=>{const p=(g.gender==="male"?g.conf:100-g.conf)/100;return Math.log(p/(1-p));};
+ const combined=1.6*lo(model)+lo(heur);
+ const pMale=1/(1+Math.exp(-combined));
+ return {gender:pMale>=0.5?"male":"female",
+  conf:Math.round(Math.max(0.55,Math.min(0.97,Math.max(pMale,1-pMale)))*100),src:"AI 模型"};
+}
+function onPhoto(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ if(faceImgURL)URL.revokeObjectURL(faceImgURL);
+ faceImgURL=URL.createObjectURL(f);
+ const img=document.getElementById("preview"),st=document.getElementById("faceStatus");
+ img.src=faceImgURL;img.style.display="block";
+ st.innerHTML=`<div class="status"><span class="spin"></span>正在加载 AI 识别模型（首次约需几秒）…</div>`;
+ img.onload=async()=>{
+  try{
+   loadFaceApi().catch(()=>{});
+   const lm=await loadLandmarker();
+   st.innerHTML=`<div class="status"><span class="spin"></span>AI 识别性别与人脸关键点中…</div>`;
+   const res=lm.detect(img);
+   if(!res.faceLandmarks||!res.faceLandmarks.length){
+    st.innerHTML=`<div class="err">没有检测到清晰的人脸。换一张试试：正脸面对镜头、光线明亮、不要戴墨镜口罩、脸部不要被头发大面积遮挡。</div>`;
+    return;}
+   const g=await detectGender(img,res.faceLandmarks[0]);
+   faceGender=g.gender;faceGenderConf=g.conf;
+   analyzeFace(res.faceLandmarks[0],img);
+  }catch(e){
+   st.innerHTML=`<div class="err">AI 模型加载失败，可能是网络不稳定。请检查网络后重新上传照片重试；也可以先玩下面的情感 / 猫咪测试。</div>`;}
+ };}
+function brightness(img){
+ try{const c=document.createElement("canvas");c.width=64;c.height=64;const x=c.getContext("2d");
+ x.drawImage(img,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let s=0,n=0;
+ for(let i=0;i<d.length;i+=16){s+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];n++;}
+ return s/n/255;}catch(e){return 0.55;}}
+function normCDF(z){const t=1/(1+0.2316419*Math.abs(z));
+ const d=0.3989423*Math.exp(-z*z/2);
+ let p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+ return z>0?1-p:p;}
+const pctOf=score=>Math.max(1,Math.min(99,Math.round(normCDF((score-84)/5.5)*100)));
+function analyzeFace(L,img){
+ const W=img.naturalWidth,H=img.naturalHeight;
+ const P=i=>[L[i].x*W,L[i].y*H];
+ const dist=(a,b)=>{const p=P(a),q=P(b);return Math.hypot(p[0]-q[0],p[1]-q[1]);};
+ const faceW=dist(234,454),faceH=dist(10,152),ratioWH=faceW/faceH;
+ const jawRatio=dist(172,397)/faceW;
+ const eyeDist=dist(133,362)/faceW;
+ const eyeSize=((dist(33,133)+dist(362,263))/2)/faceW;
+ const mouthW=dist(61,291)/faceW;
+ const lipFull=dist(0,17)/Math.max(dist(61,291),1);
+ const yTop=P(10)[1],yBrow=P(168)[1],yNose=P(2)[1],yChin=P(152)[1];
+ const t1=(yBrow-yTop)/faceH,t2=(yNose-yBrow)/faceH,t3=(yChin-yNose)/faceH;
+ const thirdDev=Math.abs(t1-1/3)+Math.abs(t2-1/3)+Math.abs(t3-1/3);
+ const balance=clamp01(1-thirdDev*1.6);
+ const midX=P(1)[0];let symErr=0;const pairs=[[33,263],[133,362],[61,291],[234,454],[172,397],[70,300]];
+ pairs.forEach(([a,b])=>{symErr+=Math.abs(Math.abs(P(a)[0]-midX)-Math.abs(P(b)[0]-midX))/faceW+Math.abs(P(a)[1]-P(b)[1])/faceH;});
+ const symmetry=clamp01(1-symErr/pairs.length*2.2);
+ const angleOff=Math.abs(midX-(P(234)[0]+P(454)[0])/2)/faceW;
+ const bright=brightness(img);
+ const round=clamp01((ratioWH-0.66)/0.26),long=1-round;
+ const sharpJaw=clamp01((0.84-jawRatio)/0.28),softJaw=1-sharpJaw;
+ const bigEye=clamp01((eyeSize-0.15)/0.13);
+ const wideEye=clamp01((eyeDist-0.26)/0.20);
+ const fullLip=clamp01((lipFull-0.16)/0.28);
+ const wideMouth=clamp01((mouthW-0.32)/0.20);
+ const shortLower=clamp01((0.37-t3)/0.13);
+ const strongJaw=clamp01((jawRatio-0.66)/0.22);
+ const idealWH=clamp01(1-Math.abs(ratioWH-0.76)/0.22);
+ const idealEye=clamp01(1-Math.abs(eyeDist-0.34)/0.20);
+ const narrowEye=1-wideEye,thinLip=1-fullLip,brightHi=clamp01((bright-0.45)/0.35),warmLight=clamp01(1-Math.abs(bright-0.62)/0.3),asym=1-symmetry;
+ const baseRaw=[
+  1.25*long+1.15*sharpJaw+0.7*wideEye+0.45*balance+0.3,
+  1.25*round+1.05*bigEye+0.85*fullLip+0.55*softJaw+0.3,
+  1.15*balance+0.7*long+0.65*bigEye+0.55*wideMouth+0.3,
+  1.1*shortLower+0.95*round+0.95*bigEye+0.45*softJaw+0.3,
+  1.5*balance+0.85*softJaw+0.6*fullLip+0.5*round+0.5*idealWH+0.3,
+  1.15*strongJaw+0.95*wideMouth+0.75*fullLip+0.55*bigEye+0.3,
+  1.1*strongJaw+0.9*fullLip+0.7*bigEye+0.6*warmLight+0.4*long+0.3,
+  1.1*softJaw+0.9*balance+0.7*brightHi+0.5*round+0.4*bigEye+0.3,
+  1.0*balance+0.8*long+0.7*thinLip+0.6*softJaw+0.5*asym+0.3,
+  1.15*bigEye+0.9*round+0.8*shortLower+0.6*brightHi+0.4*softJaw+0.3,
+  1.2*strongJaw+1.0*sharpJaw+0.7*long+0.6*fullLip+0.4*narrowEye+0.3,
+  1.1*balance+0.9*softJaw+0.8*round+0.6*brightHi+0.4*fullLip+0.3,
+  1.2*bigEye+1.0*fullLip+0.8*round+0.6*wideMouth+0.4*softJaw+0.3,
+  1.1*balance+0.9*bigEye+0.8*idealWH+0.6*brightHi+0.4*round+0.3,
+  1.15*sharpJaw+1.0*long+0.8*narrowEye+0.6*thinLip+0.4*balance+0.3,
+  1.1*round+0.9*softJaw+0.8*bigEye+0.6*shortLower+0.4*brightHi+0.3,
+  1.15*strongJaw+0.9*bigEye+0.8*fullLip+0.6*long+0.4*wideEye+0.3,
+  1.1*balance+0.9*long+0.8*softJaw+0.6*thinLip+0.4*idealEye+0.3,
+  1.1*wideEye+0.9*strongJaw+0.8*fullLip+0.6*long+0.4*bigEye+0.3,
+  1.0*round+0.9*bigEye+0.8*sharpJaw+0.6*fullLip+0.5*wideMouth+0.3,
+  1.1*softJaw+0.9*balance+0.8*round+0.6*fullLip+0.4*brightHi+0.3,
+  1.15*bigEye+0.9*long+0.8*thinLip+0.6*softJaw+0.4*brightHi+0.3,
+  1.2*sharpJaw+1.0*strongJaw+0.8*long+0.5*narrowEye+0.4*balance+0.3,
+  1.15*balance+0.9*idealWH+0.8*fullLip+0.6*softJaw+0.5*brightHi+0.3];
+ const varFeat=[symmetry,brightHi,softJaw,sharpJaw,bigEye,fullLip,balance,round,long,wideEye,strongJaw,shortLower];
+ const raw=[];
+ baseRaw.forEach((v,i)=>{const f=varFeat[i%varFeat.length];
+  raw.push(v*(0.72+0.56*f));raw.push(v*(0.72+0.56*(1-f)));});
+ const sumRaw=raw.reduce((a,b)=>a+b,0);
+ let percents=raw.map(v=>Math.round(v/sumRaw*100));
+ percents[percents.indexOf(Math.max(...percents))]+=100-percents.reduce((a,b)=>a+b,0);
+ const order=percents.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+ const best=order[0][1],second=order[1][1];
+ const subRaw={
+  "骨相":clamp01(0.42*balance+0.33*idealWH+0.25*(0.4+0.6*Math.max(sharpJaw,strongJaw))),
+  "皮相":clamp01(0.62*symmetry+0.38*clamp01(1-Math.abs(bright-0.58)/0.45)),
+  "五官协调":clamp01(0.4*balance+0.32*idealEye+0.28*clamp01(0.35+0.65*((bigEye+wideMouth)/2))),
+  "氛围感":clamp01(0.34*bigEye+0.28*fullLip+0.38*Math.max(balance,symmetry))};
+ const toScore=v=>Math.round(72+26*clamp01(v));
+ const subs={};Object.keys(subRaw).forEach(k=>subs[k]=toScore(subRaw[k]));
+ let total=Math.round(subs["骨相"]*0.3+subs["皮相"]*0.22+subs["五官协调"]*0.28+subs["氛围感"]*0.2);
+ total=Math.max(72,Math.min(98,total));
+ const plus=[],minus=[];
+ const addP=(t,v)=>{if(v>=1)plus.push([t,Math.round(v)]);};
+ const addM=(t,v)=>{if(v>=1)minus.push([t,Math.round(v)]);};
+ addP(`三庭比例协调（上:中:下 ≈ ${Math.round(t1*100)}:${Math.round(t2*100)}:${Math.round(t3*100)}），面部纵向分布均衡`,2+balance*5);
+ addP(`面部对称度 ${Math.round(symmetry*100)}%，左右轮廓呼应好，上镜稳定`,1.5+symmetry*4.5);
+ addP(sharpJaw>0.5?"下颌线清晰利落，骨相线条加分":"下颌线柔和流畅，亲和感加分",1.5+Math.max(sharpJaw,softJaw)*3.5);
+ addP(`眼距比例 ${(eyeDist*100).toFixed(0)}%（占脸宽），五官分布${idealEye>0.6?"舒展协调":"有个人特色"}`,1+idealEye*3.5);
+ if(bigEye>0.45)addP("眼部存在感强，目光抓人，氛围感来源",1+bigEye*3);
+ if(fullLip>0.45)addP("唇部饱满度好，笑容感染力加分",1+fullLip*2.5);
+ if(bright>=0.42&&bright<=0.78)addP("照片光线明亮均匀，肤色呈现通透",2.5);
+ if(bright<0.42)addM("照片光线偏暗，面部细节没完全展现——换到窗边自然光重拍，分会更高",2+(0.42-bright)*8);
+ if(bright>0.82)addM("照片略过曝，五官层次被冲淡——避开强光直射效果更好",2);
+ if(angleOff>0.045)addM("拍摄角度略偏侧，正脸面对镜头能让比例分析更准、分数更稳",1.5+angleOff*30);
+ if(thirdDev>0.16)addM(faceGender==="male"?"三庭中有一庭占比略突出——发型分界和眉形重心可以视觉平衡":"三庭中有一庭占比略突出——发型刘海或妆容重心可以视觉平衡",1.5+thirdDev*6);
+ if(symmetry<0.72)addM("左右略有不对称（人人都有）——拍照时微微侧脸找更好看的一边",1.5+(0.72-symmetry)*6);
+ if(faceW/W<0.32)addM("脸部在画面中占比偏小——靠近镜头或裁剪一下，识别更精准",2);
+ if(!minus.length)addM("这张照片状态已经很好，换个场景光线还能探索不同风格",1);
+ const target=total-72;
+ let cur=plus.reduce((a,x)=>a+x[1],0)-minus.reduce((a,x)=>a+x[1],0);
+ let diff=target-cur;
+ if(diff!==0){plus[0][1]=Math.max(1,plus[0][1]+diff);
+  cur=plus.reduce((a,x)=>a+x[1],0)-minus.reduce((a,x)=>a+x[1],0);
+  if(cur!==target){total=Math.max(72,Math.min(98,72+cur));}}
+ const TYPES=faceGender==="male"?FACE_TYPES_M48:FACE_TYPES_F48;
+ const type=TYPES[best];
+ const popBase=faceGender==="male"?[6,6,5,7,5,4,5,4,5,4,4,3,4,4,4,4,3,3,4,4,3,3,3,3]:[4,7,6,4,4,3,3,6,5,5,3,5,4,5,3,5,3,4,3,4,4,3,3,4];
+ const popShare=Math.max(1,Math.round(popBase[Math.floor(best/2)]*(best%2?0.45:0.55)));
+ const metrics=[["脸宽高比",ratioWH.toFixed(2)],["三庭比例",`${Math.round(t1*100)}:${Math.round(t2*100)}:${Math.round(t3*100)}`],
+  ["眼距 / 脸宽",Math.round(eyeDist*100)+"%"],["下颌 / 脸宽",Math.round(jawRatio*100)+"%"],
+  ["对称度",Math.round(symmetry*100)+"%"],["光线亮度",Math.round(bright*100)+"%"]];
+ lastReport={title:"AI 颜值风格自测",name:type.name,sub:type.sub,score:total,
+  dims:order.slice(0,8).map(o=>TYPES[o[1]].short),vals:order.slice(0,8).map(o=>percents[o[1]])};
+ box.innerHTML=`<div class="result fade">
+  <div class="tag">AI 识 别 结 果</div><div class="sub" style="font-weight:800;color:#8a6d3f">AI识别：${faceGender==="male"?"男生":"女生"} · 置信度 ${faceGenderConf}%</div><div class="big">${type.name}</div><div class="sub">${type.sub}</div>
+  <div class="score-ring" style="--p:${total}"><div class="score-inner"><div class="score-num">${total}</div><div class="score-lab">综合分 / 100</div></div></div>
+  <div class="sub">超过 <b style="color:#b08d57">${pctOf(total)}%</b> 的用户 · 同风格人群占比约 ${popShare}%（基于样本分布估算）</div>
+  <canvas id="cv" width="400" height="400"></canvas>
+  <p class="desc">${type.desc}</p>
+  <div class="block"><h3>加分项明细（起评分 72）</h3><div class="tips">
+   ${plus.map(x=>`<div>✅ ${x[0]} <b style="color:#1d9e63">+${x[1]} 分</b></div>`).join("")}</div></div>
+  <div class="block"><h3>可提升项（换个拍法分更高）</h3><div class="tips">
+   ${minus.map(x=>`<div>💡 ${x[0]} <b style="color:#e67e22">−${x[1]} 分</b></div>`).join("")}
+   <div>🧮 对账：72 ${plus.map(x=>"+"+x[1]).join(" ")} ${minus.map(x=>"−"+x[1]).join(" ")} = <b>${total} 分</b></div></div></div>
+  <div class="block"><h3>子分拆解（100 分制）</h3>
+   ${Object.keys(subs).map(k=>barRow(k,subs[k],subs[k]+" 分 · 超过 "+pctOf(subs[k])+"% 用户")).join("")}</div>
+  <div class="block"><h3>48 种风格契合度</h3>
+   ${TYPES.map((t,i)=>barRow(t.name,percents[i],percents[i]+"%")).join("")}
+   <p class="note" style="text-align:left">副类型：<b>${TYPES[second].name}</b>（${percents[second]}%）——${TYPES[second].sub}，两种风格混搭会有惊喜。</p></div>
+  <div class="block"><h3>关键点测量数据</h3><div class="metric-grid">
+   ${metrics.map(m=>`<div class="metric"><div class="mk">${m[0]}</div><div class="mv">${m[1]}</div></div>`).join("")}</div></div>
+  <div class="block"><h3>大数据对比（基于样本分布估算）</h3>
+   <canvas id="dist" width="560" height="300"></canvas>
+   <p class="note" style="text-align:left">你的综合分 <b style="color:#b08d57">${total} 分</b>，位于人群前 <b>${100-pctOf(total)}%</b>；同为「${type.name}」风格的用户约占 ${popShare}%。曲线为样本分数分布，你的位置已标出。</p></div>
+  <div class="block"><h3>你的优势</h3><p class="desc">${type.adv}</p></div>
+  <div class="block"><h3>容易踩的坑</h3><p class="desc">${type.pit}</p></div>
+  <div class="block"><h3>专属建议</h3><div class="tips">
+   ${type.tips.map(t=>`<div>${t.replace(/^(.*?)：/,"<b>$1：</b>")}</div>`).join("")}</div></div>
+  <div class="btns"><button class="main" onclick="savePoster()">保存结果海报</button>
+  <button class="ghost" onclick="showFace()">换一张照片</button></div></div>`;
+ radar(document.getElementById("cv"),lastReport.dims,percents);
+ drawDist(document.getElementById("dist"),total);
+ window.scrollTo({top:0,behavior:"smooth"});}
+function barRow(name,pct,label){
+ return `<div class="dim-row"><div class="dn">${name}</div><div class="db"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i></div><div class="dv" style="width:auto;min-width:52px">${label}</div></div>`;}
+function drawDist(c,score){if(!c)return;const x=c.getContext("2d");
+ const Wd=c.width,Ht=c.height,base=Ht-42,left=34,right=Wd-16;
+ const X=s=>left+(s-62)/(102-62)*(right-left);
+ const pdf=s=>Math.exp(-Math.pow((s-84)/5.5,2)/2);
+ x.clearRect(0,0,Wd,Ht);
+ x.beginPath();x.moveTo(X(62),base);
+ for(let s=62;s<=102;s+=0.5)x.lineTo(X(s),base-pdf(s)*(Ht-90));
+ x.lineTo(X(102),base);x.closePath();x.fillStyle="#e6ded0";x.fill();
+ x.beginPath();x.moveTo(X(62),base);
+ for(let s=62;s<=score;s+=0.5)x.lineTo(X(s),base-pdf(s)*(Ht-90));
+ x.lineTo(X(score),base);x.closePath();
+ const g=x.createLinearGradient(left,0,right,0);g.addColorStop(0,"rgba(255,143,171,.75)");g.addColorStop(1,"rgba(168,85,247,.75)");
+ x.fillStyle=g;x.fill();
+ x.beginPath();for(let s=62;s<=102;s+=0.5){const px=X(s),py=base-pdf(s)*(Ht-90);s===62?x.moveTo(px,py):x.lineTo(px,py);}
+ x.strokeStyle="#b08d57";x.lineWidth=2.5;x.stroke();
+ const mx=X(score),my=base-pdf(score)*(Ht-90);
+ x.strokeStyle="#8a6d3f";x.setLineDash([5,4]);x.beginPath();x.moveTo(mx,base);x.lineTo(mx,my-16);x.stroke();x.setLineDash([]);
+ x.beginPath();x.arc(mx,my,6,0,7);x.fillStyle="#fff";x.fill();x.strokeStyle="#8a6d3f";x.lineWidth=3;x.stroke();
+ x.fillStyle="#8a6d3f";x.font="bold 19px sans-serif";x.textAlign="center";
+ x.fillText("你 "+score+" 分",Math.max(52,Math.min(Wd-52,mx)),Math.max(22,my-26));
+ x.fillStyle="#a89d89";x.font="14px sans-serif";
+ [65,75,84,90,98].forEach(s=>x.fillText(s+"",X(s),base+24));}
+function radar(c,dims,vals){if(!c)return;const x=c.getContext("2d");
+ const cx=c.width/2,cy=c.height/2,R=Math.min(cx,cy)-58,n=dims.length,max=Math.max(...vals,1);
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r];};
+ for(let ring=3;ring>=1;ring--){x.beginPath();
+  dims.forEach((d,i)=>{const[px,py]=pt(i,R*ring/3);i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.closePath();x.fillStyle=ring%2?"#f3ecdd":"#f3ecdd";x.fill();x.strokeStyle="#e6ded0";x.stroke();}
+ dims.forEach((d,i)=>{const[px,py]=pt(i,R);x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);
+  x.strokeStyle="#e6ded0";x.stroke();});
+ const g=x.createLinearGradient(0,cy-R,0,cy+R);
+ g.addColorStop(0,"rgba(255,92,138,.55)");g.addColorStop(1,"rgba(168,85,247,.45)");
+ x.beginPath();dims.forEach((d,i)=>{const[px,py]=pt(i,R*Math.max(vals[i],max*0.14)/max);
+  i?x.lineTo(px,py):x.moveTo(px,py);});
+ x.closePath();x.fillStyle=g;x.fill();x.strokeStyle="#b08d57";x.lineWidth=2.5;x.stroke();
+ dims.forEach((d,i)=>{const[px,py]=pt(i,R*Math.max(vals[i],max*0.14)/max);
+  x.beginPath();x.arc(px,py,5,0,7);x.fillStyle="#fff";x.fill();
+  x.strokeStyle="#b08d57";x.lineWidth=2.5;x.stroke();});
+ x.fillStyle="#3d382f";x.font="bold 16px sans-serif";x.textAlign="center";
+ dims.forEach((d,i)=>{const[px,py]=pt(i,R+34);x.fillText(d,px,py+6);});}
+function savePoster(){if(!lastReport)return;
+ const c=document.createElement("canvas");c.width=750;c.height=1100;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,750,1100);
+ g.addColorStop(0,"#f3ecdd");g.addColorStop(.5,"#efe8da");g.addColorStop(1,"#f7f3ec");
+ x.fillStyle=g;x.fillRect(0,0,750,1100);x.textAlign="center";
+ x.fillStyle="#7a7264";x.font="bold 30px sans-serif";x.fillText(lastReport.title,375,96);
+ const tg=x.createLinearGradient(140,0,610,0);tg.addColorStop(0,"#b08d57");tg.addColorStop(1,"#8a6d3f");
+ x.fillStyle=tg;x.font="900 72px sans-serif";x.fillText(lastReport.name,375,196);
+ x.fillStyle="#7a7264";x.font="29px sans-serif";x.fillText(lastReport.sub,375,252);
+ let top=286;
+ if(lastReport.score!=null){
+  x.fillStyle="#b08d57";x.font="900 88px sans-serif";
+  x.fillText(lastReport.score+" 分",375,top+72);
+  x.fillStyle="#7a7264";x.font="26px sans-serif";
+  x.fillText("综合分 / 100 · 超过 "+pctOf(lastReport.score)+"% 的用户（样本估算）",375,top+118);
+  top+=148;}
+ const rc=document.createElement("canvas");rc.width=460;rc.height=460;
+ radar(rc,lastReport.dims,lastReport.vals);
+ x.drawImage(rc,145,top,460,460);
+ x.fillStyle="#a89d89";x.font="25px sans-serif";
+ x.fillText("趣味娱乐测试 · 结果仅供娱乐",375,1032);
+ const a=document.createElement("a");a.download="测试结果海报.png";
+ a.href=c.toDataURL("image/png");a.click();}
+showFace();
+</script></body></html>

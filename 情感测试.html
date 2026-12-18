@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>情感模式自测 · 16题出报告</title>
+<style>
+:root{--ink:#1c1a17;--sub:#7a7264;--gold:#b08d57;--line:#e6ded0;--bg:#f7f3ec;--card:#fffdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;padding:44px 20px 52px}
+.wrap{max-width:600px;margin:0 auto}
+.hero{text-align:center;margin-bottom:34px}
+.badge{display:inline-block;color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:4px;text-transform:uppercase}
+.badge::before,.badge::after{content:"";display:inline-block;width:26px;height:1px;background:var(--gold);vertical-align:middle;margin:0 12px;opacity:.6}
+.hero h1{font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:36px;font-weight:600;margin:18px 0 10px;letter-spacing:6px}
+.hero p{color:var(--sub);margin:0;font-size:14px;letter-spacing:1px;line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:38px 30px;box-shadow:0 24px 60px rgba(60,50,30,.07)}
+.fade{animation:fade .45s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2.sec{font-family:Georgia,"Songti SC","STSong",serif;font-size:21px;font-weight:600;letter-spacing:3px;margin:0 0 14px}
+.note{color:var(--sub);font-size:14px;line-height:1.9}
+.privacy{border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--sub);padding:14px 2px;font-size:13.5px;line-height:1.8;margin:20px 0}
+.privacy b{color:var(--ink);font-weight:600}
+.upload{display:block;border:1px solid var(--ink);background:transparent;border-radius:4px;padding:44px 18px;text-align:center;cursor:pointer;transition:.25s}
+.upload:active{background:#1c1a17}
+.upload:active b,.upload:active span{color:#f7f3ec}
+.upload .big-ico{display:none}
+.upload b{font-family:Georgia,"Songti SC",serif;font-size:18px;font-weight:600;letter-spacing:4px;color:var(--ink)}
+.upload span{display:block;color:var(--sub);font-size:12.5px;margin-top:12px;line-height:1.9;letter-spacing:1px}
+#preview{max-width:100%;max-height:340px;border-radius:4px;display:none;margin:18px auto}
+.status{text-align:center;color:var(--sub);font-size:14px;letter-spacing:2px;line-height:1.8;padding:12px 0}
+.spin{display:inline-block;width:16px;height:16px;border:1px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .9s linear infinite;vertical-align:-3px;margin-right:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{border:1px solid #d8c3b8;color:#8a5a44;border-radius:4px;padding:16px 18px;font-size:14px;line-height:1.85;margin:14px 0}
+.progress{display:flex;align-items:center;gap:16px;margin-bottom:30px;color:var(--sub);font-size:12px;letter-spacing:2px}
+.bar{flex:1;height:1px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.q{font-family:Georgia,"Songti SC","STSong",serif;font-size:21px;font-weight:600;line-height:1.65;letter-spacing:1px;margin-bottom:24px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:18px 4px;margin:0;font-size:15.5px;color:var(--ink);cursor:pointer;transition:.2s;border-radius:0}
+.opt:first-of-type{border-top:1px solid var(--line)}
+.opt:active{background:#f1eadd;padding-left:12px}
+.letter{flex:none;width:26px;height:26px;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-family:Georgia,serif;font-size:13px;display:flex;align-items:center;justify-content:center}
+.result{text-align:center}
+.tag{color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:6px}
+.big{font-family:Georgia,"Songti SC","STSong",serif;font-size:38px;font-weight:600;letter-spacing:4px;color:var(--ink);margin:16px 0 8px}
+.sub{color:var(--sub);font-size:14px;letter-spacing:1px;line-height:1.8}
+.score-ring{width:168px;height:168px;margin:28px auto 10px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center}
+.score-inner{width:154px;height:154px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-family:Georgia,"Times New Roman",serif;font-size:58px;font-weight:500;color:var(--ink);line-height:1}
+.score-lab{font-size:11px;color:var(--sub);margin-top:8px;letter-spacing:3px}
+canvas{max-width:100%;margin:12px auto}
+.desc{text-align:left;line-height:2;font-size:15px;color:#3d382f;margin:0}
+.block{text-align:left;margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+.block h3{font-family:Georgia,"Songti SC",serif;font-size:16px;font-weight:600;letter-spacing:3px;margin:0 0 16px;color:var(--ink)}
+.block h3::before{content:"";display:inline-block;width:18px;height:1px;background:var(--gold);margin-right:12px;vertical-align:middle}
+.dim-row{display:flex;align-items:center;gap:14px;margin:12px 0;font-size:13.5px}
+.dim-row .dn{flex:none;width:80px;text-align:right;color:var(--sub);letter-spacing:1px}
+.dim-row .db{flex:1;height:2px;background:var(--line);overflow:hidden}
+.dim-row .db i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.dim-row .dv{flex:none;width:52px;color:var(--ink);font-family:Georgia,serif;font-size:15px}
+.tips div{border-bottom:1px solid var(--line);padding:13px 2px;font-size:14.5px;line-height:1.85;text-align:left;color:#3d382f}
+.tips div:last-child{border-bottom:0}
+.tips b{color:var(--gold);font-weight:600}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.metric{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 16px;text-align:left}
+.metric .mk{font-size:11.5px;color:var(--sub);letter-spacing:2px}
+.metric .mv{font-family:Georgia,serif;font-size:18px;color:var(--ink);margin-top:4px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+button.main{background:var(--ink);color:#f7f3ec;border:1px solid var(--ink);padding:15px 34px;border-radius:3px;font-size:14.5px;letter-spacing:3px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);padding:15px 30px;border-radius:3px;font-size:14.5px;letter-spacing:3px;cursor:pointer}
+footer{color:#a89d89;text-align:center;margin-top:34px;font-size:12px;line-height:1.9;letter-spacing:1px}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="badge">16 题 · 维度占比 + 专属报告</span><h1>情感模式自测</h1><p>16 道题，看你在恋爱里是哪种类型</p></div>
+<div class="card" id="box"></div>
+<footer>趣味娱乐测试，非专业测评 / 诊断，结果仅供娱乐</footer>
+</div>
+<script>
+"use strict";
+const QUIZZES=[
+{name:"情感模式自测",dims:["主动型","细腻型","独立型","浪漫型"],qs:[
+["喜欢一个人时，你通常会？",[["主动找话题，不藏着掖着",0],["默默记住他的所有喜好",1],["先过好自己的生活，顺其自然",2],["制造小惊喜刷存在感",3]]],
+["吵架之后，你一般？",[["先开口沟通，不冷战",0],["复盘自己哪里委屈了",1],["冷静几天再说",2],["买个小礼物主动求和",3]]],
+["你心里的理想约会是？",[["一起去探险新地方",0],["安静咖啡馆慢慢聊天",1],["各做各的、待在一起也舒服",2],["看夜景，吃一顿烛光晚餐",3]]],
+["对方忙、半天没回消息，你？",[["直接问在忙什么",0],["有点小失落，但不说",1],["无所谓，先忙自己的",2],["发个可爱表情包提醒他",3]]],
+["你最看重伴侣哪一点？",[["有行动力，说到做到",0],["懂我，体贴入微",1],["尊重我的空间和节奏",2],["懂浪漫，有仪式感",3]]],
+["纪念日你会怎么过？",[["提前策划好行程",0],["手写一封信给他",1],["简单吃顿饭就很好",2],["仪式感必须拉满",3]]],
+["你表达喜欢的方式是？",[["直接说出口",0],["默默为他做很多事",1],["愿意分享我的生活",2],["送礼物、制造浪漫",3]]],
+["一段关系里你最怕什么？",[["对方不主动、不推进",0],["不被理解、被忽视",1],["失去自我和空间",2],["变得平淡无聊",3]]],
+["他生病了，你会？",[["立刻买药送过去",0],["熬粥、提醒吃药，细心照顾",1],["帮他安排好，然后不打扰休息",2],["陪在身边讲故事哄他",3]]],
+["选礼物时你更看重？",[["实用，他正好需要",0],["他随口提过想要的东西",1],["品质好、不将就",2],["有纪念意义、独一无二",3]]],
+["周末你更想怎么安排？",[["拉他出门玩一整天",0],["在家做饭看电影",1],["留半天给自己独处",2],["去打卡浪漫的地方",3]]],
+["他忘记重要日子，你？",[["当场提醒他，下次注意",0],["心里难过，等他自己发现",1],["无所谓，日子是过给自己的",2],["自己布置好，给他一个台阶",3]]],
+["你觉得安全感来自？",[["对方主动报备行程",0],["被惦记、被偏爱",1],["自己经济和精神独立",2],["每天都有小浪漫确认爱意",3]]],
+["朋友聚会带他去，你？",[["大方介绍，融入很快",0],["悄悄观察他开不开心",1],["他不去也没关系",2],["提前给他准备小惊喜环节",3]]],
+["异地一段时间，你会？",[["每天主动视频联系",0],["寄去他喜欢的小东西",1],["专注自己的事，感情不降温",2],["写电子情书、做倒计时",3]]],
+["你最想听他说哪句话？",[["「有我在，我来解决」",0],["「我都懂，你辛苦了」",1],["「你做你自己就好」",2],["「你是我最想留住的幸运」",3]]]],
+res:[
+{name:"主动推进型",sub:"喜欢就行动 · 不内耗不猜测",
+desc:"你的坦率是关系里最珍贵的东西。喜欢就说、想见就约、问题不过夜，你从不让对方猜你的心意。和你在一起的人很有安全感，因为你的爱从来不用破译。你的行动力能把一段关系从暧昧稳稳推进到确定，也能在矛盾出现时第一时间修复。很多关系死于沉默和误会，而你天生免疫这一点，这是非常难得的情感能力。",
+adv:"沟通直接，问题不过夜；行动力强，关系推进快；给对方的安全感很足。",
+pit:"太主动时容易忽略对方的节奏；也要给对方留一点主动付出的空间，关系需要双向奔赴。",
+tips:["相处建议：表达需求时多用「我希望」，少用「你应该」，效果翻倍","最配类型：回应积极、不玩消失的人，你的主动会被稳稳接住","加分动作：偶尔示弱求助，让对方也有被需要的感觉"]},
+{name:"细腻体贴型",sub:"温柔长情 · 记得所有细节",
+desc:"你记得对方说过的每一句话、每一个小喜好，温柔得不声不响。你的爱藏在细节里：他随口提的奶茶口味、怕冷要多穿一件、加班时的一句提醒。这样的体贴是长情的证明，也是很多人梦寐以求的偏爱。你唯一的课题是把自己的需求也说出口——你值得被同样细心地对待，而不是永远做照顾人的那个。",
+adv:"体贴入微，细节拉满；长情专一，情绪价值高；是朋友口中「谁娶谁嫁都幸福」的类型。",
+pit:"委屈容易憋在心里，对方不是读心师；过度付出后容易失衡，要学会表达和索取。",
+tips:["相处建议：把「我没事」换成真实感受，坦诚不会破坏你的温柔","最配类型：懂得珍惜和回馈的人，你的细腻会被看见","加分动作：定期给自己安排专属时间，先爱自己再爱人"]},
+{name:"独立清醒型",sub:"先爱自己 · 再爱人",
+desc:"你的边界感很强，恋爱不耽误搞事业、过自己的生活。你不黏人、不内耗、不查岗，情绪稳定得像定海神针。和你在一起没压力、很舒服，你是那种越相处越让人敬佩的类型。你的独立不是冷漠，而是清醒：你知道好的关系是锦上添花，不是雪中送炭。这样的你，无论单身还是恋爱，都能把日子过得很好。",
+adv:"情绪稳定，不黏人不内耗；有自己的世界，魅力持久；关系里不丢自我。",
+pit:"太独立容易让对方觉得不被需要；偶尔的依赖和撒娇反而能让关系更亲密。",
+tips:["相处建议：主动分享日常小事，让对方参与你的生活","最配类型：同样独立、互相欣赏的人，强强联合最长久","加分动作：纪念日别太随意，仪式感是感情的保鲜剂"]},
+{name:"浪漫仪式型",sub:"把生活过成电影",
+desc:"平凡日子被你过出花来：纪念日、惊喜、小纸条、倒计时……你的仪式感不是矫情，是认真对待生活的证明。和你在一起，每天都值得纪念，你的浪漫能把感情的保质期无限延长。在这个快节奏的时代，愿意花心思制造浪漫的人越来越稀缺，而你恰好是其中之一。你的爱热烈而具体，让人很难不心动。",
+adv:"浪漫有心，氛围感拉满；感情保鲜能力一流；生活被你过得有滋有味。",
+pit:"浪漫之外，柴米油盐也要落地；对方偶尔跟不上节奏时，别急着失望。",
+tips:["相处建议：仪式感量力而行，心意比价格重要","最配类型：愿意配合你的仪式感、懂浪漫的人","加分动作：把浪漫也用在日常小事上，平凡日子最动人"]}]},
+];
+const box=document.getElementById("box");
+let curQuiz=0,step=0,qScore=[],lastReport=null;
+function barRow(name,pct,label){
+ return `<div class="dim-row"><div class="dn">${name}</div><div class="db"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i></div><div class="dv" style="width:auto;min-width:52px">${label}</div></div>`;}
+function startQuiz(){curQuiz=0;step=0;qScore=[0,0,0,0];renderQ();}
+function renderQ(){const t=QUIZZES[curQuiz];
+ if(step>=t.qs.length)return renderQuizReport();
+ const[q,opts]=t.qs[step],L="ABCD";
+ box.innerHTML=`<div class="fade"><div class="progress"><span>${t.name} · ${step+1} / ${t.qs.length}</span>
+ <div class="bar"><i style="width:${step/t.qs.length*100}%"></i></div></div>
+ <div class="q">${q}</div>
+ ${opts.map((o,i)=>`<button class="opt" onclick="pick(${o[1]})"><span class="letter">${L[i]}</span>${o[0]}</button>`).join("")}</div>`;}
+function pick(d){qScore[d]++;step++;renderQ();}
+function renderQuizReport(){const t=QUIZZES[curQuiz];
+ const percents=qScore.map(v=>Math.round(v/t.qs.length*100));
+ percents[percents.indexOf(Math.max(...percents))]+=100-percents.reduce((a,b)=>a+b,0);
+ const order=percents.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+ const r=t.res[order[0][1]],second=t.res[order[1][1]];
+ lastReport={title:t.name,name:r.name,sub:r.sub,score:null,dims:t.dims,vals:percents};
+ box.innerHTML=`<div class="result fade"><div class="tag">你 的 结 果 是</div>
+ <div class="big">${r.name}</div><div class="sub">${r.sub}</div>
+ <canvas id="cv" width="400" height="400"></canvas>
+ <p class="desc">${r.desc}</p>
+ <div class="block"><h3>维度占比（共 ${t.qs.length} 题）</h3>
+ ${t.dims.map((d,i)=>barRow(d,percents[i],percents[i]+"%")).join("")}
+ <p class="note" style="text-align:left">副类型：<b>${second.name}</b>（${percents[order[1][1]]}%）——${second.sub}，主副结合才是完整的你。</p></div>
+ <div class="block"><h3>你的优势</h3><p class="desc">${r.adv}</p></div>
+ <div class="block"><h3>容易踩的坑</h3><p class="desc">${r.pit}</p></div>
+ <div class="block"><h3>专属建议</h3><div class="tips">
+ ${r.tips.map(x=>`<div>${x.replace(/^(.*?)：/,"<b>$1：</b>")}</div>`).join("")}</div></div>
+ <div class="btns"><button class="main" onclick="savePoster()">保存结果海报</button>
+ <button class="ghost" onclick="startQuiz()">再测一次</button></div></div>`;
+ radar(document.getElementById("cv"),t.dims,percents);
+ window.scrollTo({top:0,behavior:"smooth"});}
+function radar(c,dims,vals){if(!c)return;const x=c.getContext("2d");
+ const cx=c.width/2,cy=c.height/2,R=Math.min(cx,cy)-58,n=dims.length,max=Math.max(...vals,1);
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r];};
+ for(let ring=3;ring>=1;ring--){x.beginPath();
+  dims.forEach((d,i)=>{const[px,py]=pt(i,R*ring/3);i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.closePath();x.fillStyle=ring%2?"#f3ecdd":"#f3ecdd";x.fill();x.strokeStyle="#e6ded0";x.stroke();}
+ dims.forEach((d,i)=>{const[px,py]=pt(i,R);x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);
+  x.strokeStyle="#e6ded0";x.stroke();});
+ const g=x.createLinearGradient(0,cy-R,0,cy+R);
+ g.addColorStop(0,"rgba(255,92,138,.55)");g.addColorStop(1,"rgba(168,85,247,.45)");
+ x.beginPath();dims.forEach((d,i)=>{const[px,py]=pt(i,R*Math.max(vals[i],max*0.14)/max);
+  i?x.lineTo(px,py):x.moveTo(px,py);});
+ x.closePath();x.fillStyle=g;x.fill();x.strokeStyle="#b08d57";x.lineWidth=2.5;x.stroke();
+ dims.forEach((d,i)=>{const[px,py]=pt(i,R*Math.max(vals[i],max*0.14)/max);
+  x.beginPath();x.arc(px,py,5,0,7);x.fillStyle="#fff";x.fill();
+  x.strokeStyle="#b08d57";x.lineWidth=2.5;x.stroke();});
+ x.fillStyle="#3d382f";x.font="bold 16px sans-serif";x.textAlign="center";
+ dims.forEach((d,i)=>{const[px,py]=pt(i,R+34);x.fillText(d,px,py+6);});}
+const pctOf=()=>50;
+function savePoster(){if(!lastReport)return;
+ const c=document.createElement("canvas");c.width=750;c.height=1100;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,750,1100);
+ g.addColorStop(0,"#f3ecdd");g.addColorStop(.5,"#efe8da");g.addColorStop(1,"#f7f3ec");
+ x.fillStyle=g;x.fillRect(0,0,750,1100);x.textAlign="center";
+ x.fillStyle="#7a7264";x.font="bold 30px sans-serif";x.fillText(lastReport.title,375,96);
+ const tg=x.createLinearGradient(140,0,610,0);tg.addColorStop(0,"#b08d57");tg.addColorStop(1,"#8a6d3f");
+ x.fillStyle=tg;x.font="900 72px sans-serif";x.fillText(lastReport.name,375,196);
+ x.fillStyle="#7a7264";x.font="29px sans-serif";x.fillText(lastReport.sub,375,252);
+ let top=286;
+ if(lastReport.score!=null){
+  x.fillStyle="#b08d57";x.font="900 88px sans-serif";
+  x.fillText(lastReport.score+" 分",375,top+72);
+  x.fillStyle="#7a7264";x.font="26px sans-serif";
+  x.fillText("综合分 / 100 · 超过 "+pctOf(lastReport.score)+"% 的用户（样本估算）",375,top+118);
+  top+=148;}
+ const rc=document.createElement("canvas");rc.width=460;rc.height=460;
+ radar(rc,lastReport.dims,lastReport.vals);
+ x.drawImage(rc,145,top,460,460);
+ x.fillStyle="#a89d89";x.font="25px sans-serif";
+ x.fillText("趣味娱乐测试 · 结果仅供娱乐",375,1032);
+ const a=document.createElement("a");a.download="测试结果海报.png";
+ a.href=c.toDataURL("image/png");a.click();}
+startQuiz();
+</script></body></html>

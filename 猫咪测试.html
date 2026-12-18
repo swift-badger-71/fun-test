@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你家猫什么性格 · 16题出报告</title>
+<style>
+:root{--ink:#1c1a17;--sub:#7a7264;--gold:#b08d57;--line:#e6ded0;--bg:#f7f3ec;--card:#fffdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;padding:44px 20px 52px}
+.wrap{max-width:600px;margin:0 auto}
+.hero{text-align:center;margin-bottom:34px}
+.badge{display:inline-block;color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:4px;text-transform:uppercase}
+.badge::before,.badge::after{content:"";display:inline-block;width:26px;height:1px;background:var(--gold);vertical-align:middle;margin:0 12px;opacity:.6}
+.hero h1{font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:36px;font-weight:600;margin:18px 0 10px;letter-spacing:6px}
+.hero p{color:var(--sub);margin:0;font-size:14px;letter-spacing:1px;line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:38px 30px;box-shadow:0 24px 60px rgba(60,50,30,.07)}
+.fade{animation:fade .45s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2.sec{font-family:Georgia,"Songti SC","STSong",serif;font-size:21px;font-weight:600;letter-spacing:3px;margin:0 0 14px}
+.note{color:var(--sub);font-size:14px;line-height:1.9}
+.privacy{border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--sub);padding:14px 2px;font-size:13.5px;line-height:1.8;margin:20px 0}
+.privacy b{color:var(--ink);font-weight:600}
+.upload{display:block;border:1px solid var(--ink);background:transparent;border-radius:4px;padding:44px 18px;text-align:center;cursor:pointer;transition:.25s}
+.upload:active{background:#1c1a17}
+.upload:active b,.upload:active span{color:#f7f3ec}
+.upload .big-ico{display:none}
+.upload b{font-family:Georgia,"Songti SC",serif;font-size:18px;font-weight:600;letter-spacing:4px;color:var(--ink)}
+.upload span{display:block;color:var(--sub);font-size:12.5px;margin-top:12px;line-height:1.9;letter-spacing:1px}
+#preview{max-width:100%;max-height:340px;border-radius:4px;display:none;margin:18px auto}
+.status{text-align:center;color:var(--sub);font-size:14px;letter-spacing:2px;line-height:1.8;padding:12px 0}
+.spin{display:inline-block;width:16px;height:16px;border:1px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .9s linear infinite;vertical-align:-3px;margin-right:10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{border:1px solid #d8c3b8;color:#8a5a44;border-radius:4px;padding:16px 18px;font-size:14px;line-height:1.85;margin:14px 0}
+.progress{display:flex;align-items:center;gap:16px;margin-bottom:30px;color:var(--sub);font-size:12px;letter-spacing:2px}
+.bar{flex:1;height:1px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.q{font-family:Georgia,"Songti SC","STSong",serif;font-size:21px;font-weight:600;line-height:1.65;letter-spacing:1px;margin-bottom:24px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:18px 4px;margin:0;font-size:15.5px;color:var(--ink);cursor:pointer;transition:.2s;border-radius:0}
+.opt:first-of-type{border-top:1px solid var(--line)}
+.opt:active{background:#f1eadd;padding-left:12px}
+.letter{flex:none;width:26px;height:26px;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-family:Georgia,serif;font-size:13px;display:flex;align-items:center;justify-content:center}
+.result{text-align:center}
+.tag{color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:6px}
+.big{font-family:Georgia,"Songti SC","STSong",serif;font-size:38px;font-weight:600;letter-spacing:4px;color:var(--ink);margin:16px 0 8px}
+.sub{color:var(--sub);font-size:14px;letter-spacing:1px;line-height:1.8}
+.score-ring{width:168px;height:168px;margin:28px auto 10px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center}
+.score-inner{width:154px;height:154px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-family:Georgia,"Times New Roman",serif;font-size:58px;font-weight:500;color:var(--ink);line-height:1}
+.score-lab{font-size:11px;color:var(--sub);margin-top:8px;letter-spacing:3px}
+canvas{max-width:100%;margin:12px auto}
+.desc{text-align:left;line-height:2;font-size:15px;color:#3d382f;margin:0}
+.block{text-align:left;margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+.block h3{font-family:Georgia,"Songti SC",serif;font-size:16px;font-weight:600;letter-spacing:3px;margin:0 0 16px;color:var(--ink)}
+.block h3::before{content:"";display:inline-block;width:18px;height:1px;background:var(--gold);margin-right:12px;vertical-align:middle}
+.dim-row{display:flex;align-items:center;gap:14px;margin:12px 0;font-size:13.5px}
+.dim-row .dn{flex:none;width:80px;text-align:right;color:var(--sub);letter-spacing:1px}
+.dim-row .db{flex:1;height:2px;background:var(--line);overflow:hidden}
+.dim-row .db i{display:block;height:100%;background:var(--gold);transition:width .6s}
+.dim-row .dv{flex:none;width:52px;color:var(--ink);font-family:Georgia,serif;font-size:15px}
+.tips div{border-bottom:1px solid var(--line);padding:13px 2px;font-size:14.5px;line-height:1.85;text-align:left;color:#3d382f}
+.tips div:last-child{border-bottom:0}
+.tips b{color:var(--gold);font-weight:600}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.metric{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 16px;text-align:left}
+.metric .mk{font-size:11.5px;color:var(--sub);letter-spacing:2px}
+.metric .mv{font-family:Georgia,serif;font-size:18px;color:var(--ink);margin-top:4px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+button.main{background:var(--ink);color:#f7f3ec;border:1px solid var(--ink);padding:15px 34px;border-radius:3px;font-size:14.5px;letter-spacing:3px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);padding:15px 30px;border-radius:3px;font-size:14.5px;letter-spacing:3px;cursor:pointer}
+footer{color:#a89d89;text-align:center;margin-top:34px;font-size:12px;line-height:1.9;letter-spacing:1px}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="badge">16 题 · 维度占比 + 专属报告</span><h1>你家猫什么性格</h1><p>16 道题，看你家猫是哪种性格</p></div>
+<div class="card" id="box"></div>
+<footer>趣味娱乐测试，非专业测评 / 诊断，结果仅供娱乐</footer>
+</div>
+<script>
+"use strict";
+const QUIZZES=[
+{name:"你家猫什么性格",dims:["粘人精","高冷王","探险家","干饭王"],qs:[
+["你回家时，猫会？",[["门口迎接，蹭腿打滚",0],["抬眼看一下，继续睡",1],["已经在翻你的包了",2],["直奔饭碗喵喵叫",3]]],
+["逗猫棒拿出来，它？",[["陪你玩到你先累",0],["看心情，赏脸玩两下",1],["疯狂扑咬，停不下来",2],["先闻闻是不是吃的",3]]],
+["家里来客人，它？",[["主动蹭客人求摸",0],["躲起来暗中观察",1],["到处巡视领地",2],["看客人带没带吃的",3]]],
+["半夜它通常在？",[["睡在你枕头边",0],["独占整个沙发",1],["跑酷开运动会",2],["扒拉零食袋子",3]]],
+["叫它的名字，它？",[["立刻跑过来",0],["耳朵动一下算回应",1],["从高处探出头看你",2],["以为开饭，冲过来",3]]],
+["它最爱待的地方是？",[["你怀里 / 你腿上",0],["窗台晒太阳",1],["柜子顶上",2],["厨房门口",3]]],
+["你工作时，它？",[["趴键盘上求关注",0],["在旁边高冷陪伴",1],["把桌上的东西扒下去",2],["盯着你的零食看",3]]],
+["洗澡这件事，它？",[["委屈但配合",0],["眼神能杀人",1],["满屋子逃窜",2],["洗完必须奖励罐头",3]]],
+["你拆快递时，它？",[["蹭你手，参与感拉满",0],["远远看着，不感兴趣",1],["第一时间钻进纸箱",2],["检查是不是猫粮到了",3]]],
+["它睡觉的姿势多是？",[["贴着你，肚皮朝上",0],["团成一团，优雅端庄",1],["四仰八叉，占满整张床",2],["守着饭碗附近睡",3]]],
+["看到窗外的小鸟，它？",[["回头看你，分享兴奋",0],["淡定瞥一眼",1],["贴玻璃上疯狂挠",2],["无动于衷，不如罐头",3]]],
+["你出门几天回来，它？",[["粘着你寸步不离",0],["先冷落你半天再说",1],["检查行李箱里有什么",2],["先确认饭碗满不满",3]]],
+["给它新玩具，它？",[["玩一会儿就回来找你",0],["闻闻就走开",1],["玩到飞起，停不下来",2],["咬两口发现不能吃就放弃",3]]],
+["它最常发出的声音是？",[["软软的喵喵撒娇",0],["很少叫，惜字如金",1],["兴奋的咔咔声",2],["开饭前的催促大叫",3]]],
+["抱它的时候，它？",[["呼噜呼噜，享受得很",0],["忍几秒就挣扎离开",1],["扭来扭去想探索",2],["抱可以，给吃的就行",3]]],
+["它在你心里最像？",[["小跟班 / 贴心棉袄",0],["小王子 / 小公主",1],["小探险家 / 破坏王",2],["小吃货 / 干饭机器",3]]]],
+res:[
+{name:"粘人精本精",sub:"你就是它的全世界",
+desc:"走哪跟哪、睡哪贴哪，你上厕所它都要在门口守着。这种猫给的陪伴感是满格的，呼噜声是它的情话，蹭腿是它的拥抱。它对你的信任毫无保留，肚皮朝上睡在你身边就是最好的证明。缺点只有一个：太粘人——但这恰恰是它最可爱的地方。养到这样的猫，是铲屎官的福气，你的每一天都被它治愈着。",
+adv:"陪伴感拉满，治愈力天花板；信任度极高，互动性强；是家里的小太阳。",
+pit:"出远门时它容易焦虑，要提前安排好陪伴和熟悉的气味物品。",
+tips:["相处秘诀：每天留出专属陪玩时间，它的粘人会变成幸福感","适合：给它画一张贴贴头像或表情包，记录你们的日常","注意：别突然冷落它，它的世界只有你"]},
+{name:"高冷小王子",sub:"爱在心里 · 口难开",
+desc:"赏脸就是恩赐，主动蹭你一次能让你开心一整天。冷脸配暖心，反差萌拉满——它不是不爱你，只是表达方式比较含蓄。窗台晒太阳、优雅地团成一团，它的日常自带贵族气质。这样的猫越相处越有味道，当它偶尔主动靠近你时，那种被选中的感觉无可替代。它是猫界的清冷美人，值得你慢慢品。",
+adv:"优雅独立，不吵不闹；反差萌拉满，被宠幸时幸福感爆棚；气质出众，上镜高级。",
+pit:"强抱会破坏信任，尊重它的节奏，关系反而更亲密。",
+tips:["相处秘诀：不强抱、不追赶，等它主动靠近你","适合：冷脸配文案的表情包最传神，反差感拉满","注意：给它留专属的高处和安静角落"]},
+{name:"探险家",sub:"好奇心爆棚 · 精力无限",
+desc:"家里没有它没去过的地方，柜子顶、冰箱上、窗帘杆都是它的领地。精力旺盛又聪明，玩具消耗速度是普通猫的三倍，纸箱是它的城堡，逗猫棒是它的猎物。养这样的猫，家里每天都有新剧情，笑声不断。它需要的不是安静，而是足够大的探索空间和每天的放电时间。你的家因为它，永远充满活力。",
+adv:"活力四射，家里笑声不断；聪明机灵，互动玩法多；抓拍瞬间张张出片。",
+pit:"易碎品和危险物品要收好；精力无处释放时容易拆家，要多陪玩。",
+tips:["相处秘诀：猫爬架 + 轮换玩具，每天陪玩放电","适合：抓拍它探险的瞬间，动态照片最出片","注意：封窗、收好电线和有毒植物"]},
+{name:"干饭王",sub:"猫生大事 · 唯有吃饭",
+desc:"听见袋子响比闹钟还准，罐头一开百米冲刺。圆滚滚的身材是幸福的证明，干饭时的专注表情是全家的快乐源泉。它的人生信条简单纯粹：吃好、睡好、被爱就好。这样的猫心态极好，不内耗、不焦虑，是治愈系的天花板。看着它干饭，你会觉得生活其实很简单，快乐也可以很具体。",
+adv:"心态极好，治愈力强；不挑食好养活；干饭表情包百发百中。",
+pit:"容易被撒娇骗加餐，体重管理要上心，定期体检不能少。",
+tips:["相处秘诀：定时定量喂食，用逗猫棒代替零食奖励","适合：干饭瞬间做成表情包，朋友圈点赞收割机","注意：控制体重，圆润可爱但健康第一"]}]}
+];
+const box=document.getElementById("box");
+let curQuiz=0,step=0,qScore=[],lastReport=null;
+function barRow(name,pct,label){
+ return `<div class="dim-row"><div class="dn">${name}</div><div class="db"><i style="width:${Math.max(3,Math.min(100,pct))}%"></i></div><div class="dv" style="width:auto;min-width:52px">${label}</div></div>`;}
+function startQuiz(){curQuiz=0;step=0;qScore=[0,0,0,0];renderQ();}
+function renderQ(){const t=QUIZZES[curQuiz];
+ if(step>=t.qs.length)return renderQuizReport();
+ const[q,opts]=t.qs[step],L="ABCD";
+ box.innerHTML=`<div class="fade"><div class="progress"><span>${t.name} · ${step+1} / ${t.qs.length}</span>
+ <div class="bar"><i style="width:${step/t.qs.length*100}%"></i></div></div>
+ <div class="q">${q}</div>
+ ${opts.map((o,i)=>`<button class="opt" onclick="pick(${o[1]})"><span class="letter">${L[i]}</span>${o[0]}</button>`).join("")}</div>`;}
+function pick(d){qScore[d]++;step++;renderQ();}
+function renderQuizReport(){const t=QUIZZES[curQuiz];
+ const percents=qScore.map(v=>Math.round(v/t.qs.length*100));
+ percents[percents.indexOf(Math.max(...percents))]+=100-percents.reduce((a,b)=>a+b,0);
+ const order=percents.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+ const r=t.res[order[0][1]],second=t.res[order[1][1]];
+ lastReport={title:t.name,name:r.name,sub:r.sub,score:null,dims:t.dims,vals:percents};
+ box.innerHTML=`<div class="result fade"><div class="tag">你 的 结 果 是</div>
+ <div class="big">${r.name}</div><div class="sub">${r.sub}</div>
+ <canvas id="cv" width="400" height="400"></canvas>
+ <p class="desc">${r.desc}</p>
+ <div class="block"><h3>维度占比（共 ${t.qs.length} 题）</h3>
+ ${t.dims.map((d,i)=>barRow(d,percents[i],percents[i]+"%")).join("")}
+ <p class="note" style="text-align:left">副类型：<b>${second.name}</b>（${percents[order[1][1]]}%）——${second.sub}，主副结合才是完整的你。</p></div>
+ <div class="block"><h3>你的优势</h3><p class="desc">${r.adv}</p></div>
+ <div class="block"><h3>容易踩的坑</h3><p class="desc">${r.pit}</p></div>
+ <div class="block"><h3>专属建议</h3><div class="tips">
+ ${r.tips.map(x=>`<div>${x.replace(/^(.*?)：/,"<b>$1：</b>")}</div>`).join("")}</div></div>
+ <div class="btns"><button class="main" onclick="savePoster()">保存结果海报</button>
+ <button class="ghost" onclick="startQuiz()">再测一次</button></div></div>`;
+ radar(document.getElementById("cv"),t.dims,percents);
+ window.scrollTo({top:0,behavior:"smooth"});}
+function radar(c,dims,vals){if(!c)return;const x=c.getContext("2d");
+ const cx=c.width/2,cy=c.height/2,R=Math.min(cx,cy)-58,n=dims.length,max=Math.max(...vals,1);
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r];};
+ for(let ring=3;ring>=1;ring--){x.beginPath();
+  dims.forEach((d,i)=>{const[px,py]=pt(i,R*ring/3);i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.closePath();x.fillStyle=ring%2?"#f3ecdd":"#f3ecdd";x.fill();x.strokeStyle="#e6ded0";x.stroke();}
+ dims.forEach((d,i)=>{const[px,py]=pt(i,R);x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);
+  x.strokeStyle="#e6ded0";x.stroke();});
+ const g=x.createLinearGradient(0,cy-R,0,cy+R);
+ g.addColorStop(0,"rgba(255,92,138,.55)");g.addColorStop(1,"rgba(168,85,247,.45)");
+ x.beginPath();dims.forEach((d,i)=>{const[px,py]=pt(i,R*Math.max(vals[i],max*0.14)/max);
+  i?x.lineTo(px,py):x.moveTo(px,py);});
+ x.closePath();x.fillStyle=g;x.fill();x.strokeStyle="#b08d57";x.lineWidth=2.5;x.stroke();
+ dims.forEach((d,i)=>{const[px,py]=pt(i,R*Math.max(vals[i],max*0.14)/max);
+  x.beginPath();x.arc(px,py,5,0,7);x.fillStyle="#fff";x.fill();
+  x.strokeStyle="#b08d57";x.lineWidth=2.5;x.stroke();});
+ x.fillStyle="#3d382f";x.font="bold 16px sans-serif";x.textAlign="center";
+ dims.forEach((d,i)=>{const[px,py]=pt(i,R+34);x.fillText(d,px,py+6);});}
+const pctOf=()=>50;
+function savePoster(){if(!lastReport)return;
+ const c=document.createElement("canvas");c.width=750;c.height=1100;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,750,1100);
+ g.addColorStop(0,"#f3ecdd");g.addColorStop(.5,"#efe8da");g.addColorStop(1,"#f7f3ec");
+ x.fillStyle=g;x.fillRect(0,0,750,1100);x.textAlign="center";
+ x.fillStyle="#7a7264";x.font="bold 30px sans-serif";x.fillText(lastReport.title,375,96);
+ const tg=x.createLinearGradient(140,0,610,0);tg.addColorStop(0,"#b08d57");tg.addColorStop(1,"#8a6d3f");
+ x.fillStyle=tg;x.font="900 72px sans-serif";x.fillText(lastReport.name,375,196);
+ x.fillStyle="#7a7264";x.font="29px sans-serif";x.fillText(lastReport.sub,375,252);
+ let top=286;
+ if(lastReport.score!=null){
+  x.fillStyle="#b08d57";x.font="900 88px sans-serif";
+  x.fillText(lastReport.score+" 分",375,top+72);
+  x.fillStyle="#7a7264";x.font="26px sans-serif";
+  x.fillText("综合分 / 100 · 超过 "+pctOf(lastReport.score)+"% 的用户（样本估算）",375,top+118);
+  top+=148;}
+ const rc=document.createElement("canvas");rc.width=460;rc.height=460;
+ radar(rc,lastReport.dims,lastReport.vals);
+ x.drawImage(rc,145,top,460,460);
+ x.fillStyle="#a89d89";x.font="25px sans-serif";
+ x.fillText("趣味娱乐测试 · 结果仅供娱乐",375,1032);
+ const a=document.createElement("a");a.download="测试结果海报.png";
+ a.href=c.toDataURL("image/png");a.click();}
+startQuiz();
+</script></body></html>
