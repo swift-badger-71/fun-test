@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>情侣忠诚度测试 · 28题出报告</title>
+<style>
+:root{--ink:#1c1a17;--sub:#7a7264;--gold:#b08d57;--line:#e6ded0;--bg:#f7f3ec;--card:#fffdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;padding:44px 20px 52px}
+.wrap{max-width:600px;margin:0 auto}
+.hero{text-align:center;margin-bottom:34px}
+.badge{display:inline-block;color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:4px}
+.badge::before,.badge::after{content:"";display:inline-block;width:26px;height:1px;background:var(--gold);vertical-align:middle;margin:0 12px;opacity:.6}
+.hero h1{font-family:Georgia,"Songti SC","STSong","SimSun",serif;font-size:34px;font-weight:600;margin:18px 0 10px;letter-spacing:5px}
+.hero p{color:var(--sub);margin:0;font-size:14px;letter-spacing:1px;line-height:1.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:38px 30px;box-shadow:0 24px 60px rgba(60,50,30,.07)}
+.fade{animation:fade .45s ease}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2.sec{font-family:Georgia,"Songti SC",serif;font-size:21px;font-weight:600;letter-spacing:3px;margin:0 0 14px}
+.note{color:var(--sub);font-size:14px;line-height:1.9}
+.privacy{border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--sub);padding:14px 2px;font-size:13.5px;line-height:1.8;margin:20px 0}
+.privacy b{color:var(--ink);font-weight:600}
+.progress{display:flex;align-items:center;gap:16px;margin-bottom:30px;color:var(--sub);font-size:12px;letter-spacing:2px}
+.bar{flex:1;height:1px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.q{font-family:Georgia,"Songti SC",serif;font-size:21px;font-weight:600;line-height:1.65;letter-spacing:1px;margin-bottom:24px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:18px 4px;margin:0;font-size:15.5px;color:var(--ink);cursor:pointer;border-radius:0;line-height:1.6}
+.opt:first-of-type{border-top:1px solid var(--line)}
+.opt:active{background:#f1eadd;padding-left:12px}
+.letter{flex:none;width:26px;height:26px;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font-family:Georgia,serif;font-size:13px;display:flex;align-items:center;justify-content:center}
+.result{text-align:center}
+.tag{color:var(--gold);font-size:11.5px;font-weight:600;letter-spacing:6px}
+.big{font-family:Georgia,"Songti SC",serif;font-size:36px;font-weight:600;letter-spacing:4px;margin:16px 0 8px}
+.sub{color:var(--sub);font-size:14px;letter-spacing:1px;line-height:1.8}
+.score-ring{width:168px;height:168px;margin:28px auto 10px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center}
+.score-inner{width:154px;height:154px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-family:Georgia,serif;font-size:58px;font-weight:500;line-height:1}
+.score-lab{font-size:11px;color:var(--sub);margin-top:8px;letter-spacing:3px}
+canvas{max-width:100%;margin:12px auto}
+.desc{text-align:left;line-height:2;font-size:15px;color:#3d382f;margin:0}
+.block{text-align:left;margin-top:34px;padding-top:24px;border-top:1px solid var(--line)}
+.block h3{font-family:Georgia,"Songti SC",serif;font-size:16px;font-weight:600;letter-spacing:3px;margin:0 0 16px}
+.block h3::before{content:"";display:inline-block;width:18px;height:1px;background:var(--gold);margin-right:12px;vertical-align:middle}
+.dim-row{display:flex;align-items:center;gap:14px;margin:12px 0;font-size:13.5px}
+.dim-row .dn{flex:none;width:64px;text-align:right;color:var(--sub);letter-spacing:1px}
+.dim-row .db{flex:1;height:2px;background:var(--line);overflow:hidden}
+.dim-row .db i{display:block;height:100%;background:var(--gold)}
+.dim-row .dv{flex:none;width:58px;font-family:Georgia,serif;font-size:15px}
+.tips div{border-bottom:1px solid var(--line);padding:13px 2px;font-size:14.5px;line-height:1.85;text-align:left;color:#3d382f}
+.tips div:last-child{border-bottom:0}
+.tips b{color:var(--gold);font-weight:600}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+button.main{background:var(--ink);color:#f7f3ec;border:1px solid var(--ink);padding:15px 34px;border-radius:3px;font-size:14.5px;letter-spacing:3px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);padding:15px 30px;border-radius:3px;font-size:14.5px;letter-spacing:3px;cursor:pointer}
+footer{color:#a89d89;text-align:center;margin-top:34px;font-size:12px;line-height:1.9;letter-spacing:1px}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="badge">28 题 · 六维报告</span><h1>情侣忠诚度测试</h1><p>从日常细节里，看这段关系稳不稳</p></div>
+<div class="card" id="box"></div>
+<footer>趣味娱乐测试，非专业测评 / 诊断，结果不能作为判断对方是否忠诚的证据</footer>
+</div>
+<script>
+"use strict";
+const DIMS=["边界感","坦诚度","投入度","稳定度","尊重感","未来感"];
+const QS=[
+[0,"对方和异性同事单独吃饭，通常会？",[["提前告诉我，回来还会聊起",3],["我问起才说",1],["基本不提，我偶尔才知道",0],["会主动避开单独饭局",2]]],
+[0,"前任联系对方时，对方一般？",[["不回复，或者明确拒绝",3],["会聊几句，但告诉我",2],["聊了也不告诉我",0],["我不清楚有没有联系",1]]],
+[0,"社交账号上有人对对方暧昧评论，对方？",[["不接话，冷处理或删掉",3],["礼貌回复，不延伸",2],["会来回聊，挺热闹",0],["我没注意过",1]]],
+[0,"聚会里有人明显对对方示好，对方？",[["主动拉开距离，还会跟我提",3],["礼貌应付，不主动靠近",2],["享受被追捧，聊得很投入",0],["我不在场，不清楚",1]]],
+[0,"你明确说过介意的事，对方之后？",[["记住了，主动避开",3],["大多能做到，偶尔忘",2],["嘴上答应，照样做",0],["觉得我管太多",1]]],
+[1,"对方的行程和去向，你通常？",[["对方主动说，不用我问",3],["我问了会如实说",2],["经常含糊带过",0],["说法前后对不上过",1]]],
+[1,"对方的家人朋友，知道你的存在吗？",[["都知道，还见过面",3],["亲近的人知道",2],["几乎没人知道",0],["只知道有个人，没细节",1]]],
+[1,"对方做错事惹你生气时？",[["主动承认，道歉并改",3],["会道歉，但改得慢",2],["死不承认，反过来怪我",0],["先躲几天再说",1]]],
+[1,"聊到钱和消费，对方？",[["大方聊，不藏着掖着",3],["大额的会跟我商量",2],["一问就烦，完全不说",0],["只说好的，不说难处",1]]],
+[1,"朋友圈 / 社交账号里，有你吗？",[["有合照，关系公开",3],["偶尔发，不刻意藏",2],["从不发，像单身",0],["发过又删了",1]]],
+[2,"对方再忙，回复你的消息？",[["忙完第一时间回，会说明",3],["回得慢，但不会消失",2],["经常半天没影，事后没解释",0],["看心情，忽快忽慢",1]]],
+[2,"纪念日、生日这些日子，对方？",[["提前准备，有仪式感",3],["记得，会简单庆祝",2],["经常忘，提醒了也不上心",0],["记得但总说没必要过",1]]],
+[2,"你生病或情绪低落时，对方？",[["陪着我，实际照顾",3],["会关心，行动上一般",2],["说两句就去忙自己的",0],["嫌我矫情",1]]],
+[2,"见面这件事，通常谁主动？",[["对方经常主动约我",3],["两个人差不多",2],["基本都是我主动",0],["对方能不见就不见",1]]],
+[2,"你的喜好、口味、小习惯，对方？",[["记得很清楚，还会用心",3],["记得主要的",2],["说了很多次还是忘",0],["根本没兴趣了解",1]]],
+[3,"吵架之后，对方一般？",[["主动沟通，不冷战",3],["冷静一下会回来聊",2],["冷战好几天，等我低头",0],["直接消失，联系不上",1]]],
+[3,"对方答应你的事，做到的情况？",[["说到做到，很靠谱",3],["大多做到，偶尔掉链子",2],["经常画饼，很少兑现",0],["答应时痛快，事后装忘",1]]],
+[3,"对方的情绪状态，你感觉？",[["稳定，遇事能商量",3],["偶尔烦躁，但不伤人",2],["忽冷忽热，摸不透",0],["一不开心就冲我发火",1]]],
+[3,"忙碌期或异地时，你们联系？",[["保持规律联系，不降温",3],["联系少了，但心里踏实",2],["经常失联，我很不安",0],["全靠我维持",1]]],
+[4,"意见不一致时，对方？",[["认真听，商量着来",3],["会让步，但有点不情愿",2],["必须听他的/她的",0],["直接不耐烦，拒绝沟通",1]]],
+[4,"对你的家人朋友，对方态度？",[["尊重体贴，愿意融入",3],["礼貌客气，不亲近",2],["明显敷衍甚至嫌弃",0],["总挑他们的毛病",1]]],
+[4,"你的隐私和个人空间，对方？",[["尊重，不乱翻不逼问",3],["好奇但有分寸",2],["总想掌控我的一切",0],["拿我的私事开玩笑",1]]],
+[4,"公开场合，对方对你的态度？",[["维护我，给足面子",3],["正常相处，不刻意",2],["当众贬低或不耐烦",0],["跟别人热络，对我冷淡",1]]],
+[5,"聊到未来（结婚 / 定居 / 规划），对方？",[["主动聊，计划里有我",3],["愿意聊，但还没定",2],["回避，一聊就转移话题",0],["说以后再说，看情况",1]]],
+[5,"为两个人的将来，对方有实际行动吗？",[["在存钱 / 提升自己，很具体",3],["有想法，慢慢在做",2],["只说不做",0],["完全没想过",1]]],
+[5,"见家长这件事，对方态度？",[["主动安排，已经见了或在计划",3],["愿意，时机还没到",2],["一直推脱找借口",0],["明确说不想见",1]]],
+[5,"为了这段关系，对方改过习惯吗？",[["改了，而且坚持下来了",3],["在改，有进步",2],["嘴上说改，从没行动",0],["觉得没必要为我改",1]]],
+[5,"如果要做长期决定（工作 / 城市），对方？",[["会考虑我，一起商量",3],["会告诉我，但自己拿主意",2],["完全不考虑我的感受",0],["事后才通知我",1]]]
+];
+const TYPES=[
+{min:90,name:"认定型伴侣",sub:"边界清楚 · 把你放在未来里",
+desc:"从你选的细节看，对方在边界、坦诚和投入上都很难得：该避开的主动避开，该公开的从不藏着，答应的事也大多落地。这种稳定不是装出来的，是一次次日常选择堆出来的。你感受到的踏实，是有依据的。这样的关系最需要珍惜的，是别把对方的好当成理所当然，好的回应会让忠诚变成双向的。",
+adv:"边界感和坦诚度是最大加分项；情绪稳定、说到做到；未来规划里明确有你。",
+pit:"太踏实容易被忽略感受；记得主动表达感谢和需求，别让对方一个人维护关系。",
+tips:["保鲜动作：定期一起规划一件小事，比如一次旅行或一个共同目标","表达建议：把「你对我真好」说出口，认定型的人最吃这一套","提醒：分数高不等于不用经营，仪式感和新鲜感照样要给"]},
+{min:80,name:"稳稳偏爱型",sub:"靠谱长情 · 偶尔小粗心",
+desc:"对方整体很靠谱：关系公开、行程坦诚、遇事不躲，偏爱是看得见的。扣分多半扣在小粗心上——纪念日准备不足、忙起来回复慢、有些习惯改得慢。这些是性格和节奏问题，不太像心不在焉。把你在意的小事明确说一次，观察对方愿不愿意调整，愿意调整的人，值得继续投入。",
+adv:"坦诚和稳定在线；愿意为关系付出；没有明显的边界问题。",
+pit:"粗心积累多了会变成委屈；别憋着，小事及时说，别攒成大爆发。",
+tips:["沟通建议：一次只提一个具体需求，比如「忙的时候回我一个表情也行」","保鲜动作：把纪念日提前一起定好，不考验记性，考验心意","提醒：区分「粗心」和「不在乎」，看对方改不改，不看嘴上说不说"]},
+{min:70,name:"慢热长情型",sub:"感情真 · 表达慢半拍",
+desc:"对方不像是心有二意，更像是表达慢、行动慢：心里有你，但主动性、仪式感和未来规划都慢半拍。你不安的来源多半不是背叛，而是「感受不到被坚定选择」。这类关系能不能走远，关键看两件事：你把需求说清楚之后，对方有没有实际变化；以及你愿不愿意接受这种节奏。慢热可以长情，前提是双方都不内耗。",
+adv:"没有硬伤，底子是稳的；相处不累，情绪相对稳定。",
+pit:"长期感受不到偏爱会消耗你；别用猜测代替沟通，也别无限等待对方开窍。",
+tips:["沟通建议：直接说你需要什么，别让对方猜，猜错了双方都委屈","观察指标：提完需求后一个月内，有没有具体行动变化","提醒：给关系设一个观察期，到了期限再决定，不无限拖"]},
+{min:60,name:"需要经营型",sub:"有感情 · 也有明显短板",
+desc:"这段关系不是没感情，但短板已经比较明显：可能是边界感弱、行程含糊，也可能是投入不足、承诺兑现差。单看每一项都不致命，堆在一起就会让你反复不安。先分清短板属于哪一类：是习惯问题、性格问题，还是态度问题。习惯能改，性格要磨合，态度问题则很难靠你一个人努力解决。报告里的最低分维度，就是你们最该先谈的那件事。",
+adv:"还有感情基础；问题相对集中，找准了可以谈。",
+pit:"反复不安会变成查岗和争吵，越查越累；别用情绪对抗代替解决问题。",
+tips:["沟通建议：挑最低分那个维度，约一次平静的深谈，只谈这一件","观察指标：对方愿不愿意为这件事定具体规则，并坚持一个月","提醒：如果谈完毫无变化，要认真评估这段关系值不值得继续投入"]},
+{min:50,name:"忽冷忽热型",sub:"让你反复猜 · 消耗感偏强",
+desc:"从你的选择看，对方的表现忽冷忽热：时好时坏、时近时远，你大量精力花在猜测和确认上。这种状态最消耗人——好起来让你舍不得，冷下来又让你睡不着。需要提醒的是，忽冷忽热不等于一定有别人，但它本身就是一种不健康的相处模式。你的不安不是矫情，是这段关系的反馈太不稳定。先把自己的生活稳住，再看对方愿不愿意变得稳定。",
+adv:"热起来的时候确实有吸引力；你对关系的感知很敏锐。",
+pit:"容易陷入「他/她到底爱不爱我」的循环；越追问越被动，越被动越不安。",
+tips:["先稳自己：把工作、朋友、爱好排满，不把全部情绪押在一个人身上","沟通建议：明确说出你的底线，比如失联多久你无法接受","提醒：观察对方的长期行为模式，不被偶尔的好表现带偏判断"]},
+{min:0,name:"信任待修复型",sub:"信号偏弱 · 先别急着下结论",
+desc:"分数偏低，说明从你观察到的细节里，边界、坦诚或投入有比较明显的缺口，你的不安是有来源的。但请注意：这个测试只能反映你感受到的关系状态，不能证明对方做了什么。接下来最重要的是两步：第一，把让你不安的具体事实列出来，分清哪些是实锤、哪些是猜测；第二，找机会平静地谈一次，看对方的态度和后续行动。如果事实清楚且对方毫无改变，保护自己比挽留关系更重要。",
+adv:"你已经意识到问题，不再自欺欺人；主动测一测，说明你想认真面对。",
+pit:"别拿测试结果去对峙，它不是证据；也别在情绪最激动时做重大决定。",
+tips:["第一步：写下三件最让你不安的具体事，注明时间，不加猜测","第二步：平静沟通一次，看对方是解释、回避还是反咬","提醒：如果涉及金钱、欺骗等实锤，优先保护自己的财产和安全"]}];
+const box=document.getElementById("box");
+let step=0,answers=[],lastReport=null;
+function intro(){
+ box.innerHTML=`<div class="fade"><h2 class="sec">测之前，先说清楚</h2>
+ <p class="note">这份测试共 28 题，从边界感、坦诚度、投入度、稳定度、尊重感、未来感六个方面，看你们这段关系稳不稳。</p>
+ <div class="privacy"><b>按真实情况选</b>，选最接近日常的那一项，不要选你希望的样子。结果是一份关系状态参考，<b>不能证明对方忠诚或不忠诚</b>，更不能拿去对峙。</div>
+ <p class="note">答完出综合分、六维雷达图、加分项和扣分项，还有专属相处建议。</p>
+ <div class="btns"><button class="main" onclick="start()">开始测试</button></div></div>`;
+}
+function start(){step=0;answers=[];renderQ();}
+function renderQ(){
+ if(step>=QS.length)return renderReport();
+ const dim=QS[step][0],q=QS[step][1],opts=QS[step][2],L="ABCD";
+ box.innerHTML=`<div class="fade"><div class="progress"><span>${step+1} / ${QS.length}</span>
+ <div class="bar"><i style="width:${step/QS.length*100}%"></i></div></div>
+ <div class="q">${q}</div>
+ ${opts.map((o,i)=>`<button class="opt" onclick="pick(${o[1]})"><span class="letter">${L[i]}</span>${o[0]}</button>`).join("")}
+ ${step>0?'<div class="btns"><button class="ghost" onclick="back()">上一题</button></div>':''}</div>`;
+}
+function pick(s){answers.push(s);step++;renderQ();}
+function back(){answers.pop();step--;renderQ();}
+function pctOf(score){
+ const z=(score-76)/11, t=1/(1+0.2316419*Math.abs(z));
+ const d=0.3989423*Math.exp(-z*z/2);
+ let p=1-d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+ if(z<0)p=1-p;
+ return Math.max(1,Math.min(99,Math.round(p*100)));
+}
+function renderReport(){
+ const sum=[0,0,0,0,0,0],max=[0,0,0,0,0,0];
+ QS.forEach((q,i)=>{sum[q[0]]+=answers[i];max[q[0]]+=3;});
+ const dims=sum.map((v,i)=>Math.round(v/max[i]*100));
+ const total=Math.round(dims.reduce((a,b)=>a+b,0)/6);
+ const type=TYPES.find(t=>total>=t.min);
+ const order=dims.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+ const strong=order.slice(0,2),weak=order.slice(-2).reverse();
+ lastReport={name:type.name,sub:type.sub,score:total,dims:dims};
+ box.innerHTML=`<div class="result fade"><div class="tag">你 们 的 结 果 是</div>
+ <div class="big">${type.name}</div><div class="sub">${type.sub}</div>
+ <div class="score-ring" style="--p:${total}"><div class="score-inner">
+ <div class="score-num">${total}</div><div class="score-lab">忠诚度综合分 / 100</div></div></div>
+ <p class="sub">超过约 ${pctOf(total)}% 的测试者（基于样本分布估算，非真实大数据）</p>
+ <canvas id="cv" width="400" height="400"></canvas>
+ <p class="desc">${type.desc}</p>
+ <div class="block"><h3>六维得分（共 ${QS.length} 题）</h3>
+ ${DIMS.map((d,i)=>`<div class="dim-row"><div class="dn">${d}</div><div class="db"><i style="width:${Math.max(3,dims[i])}%"></i></div><div class="dv">${dims[i]} 分</div></div>`).join("")}</div>
+ <div class="block"><h3>加分项</h3><div class="tips">
+ ${strong.map(([v,i])=>`<div><b>${DIMS[i]} ${v} 分</b>：这是你们关系里最稳的一块，继续保持，别当成理所当然。</div>`).join("")}</div></div>
+ <div class="block"><h3>扣分项</h3><div class="tips">
+ ${weak.map(([v,i])=>`<div><b>${DIMS[i]} ${v} 分</b>：这是你不安感的主要来源，建议优先和对方谈这一项，谈具体行为，不翻旧账。</div>`).join("")}</div></div>
+ <div class="block"><h3>这段关系的优势</h3><p class="desc">${type.adv}</p></div>
+ <div class="block"><h3>容易踩的坑</h3><p class="desc">${type.pit}</p></div>
+ <div class="block"><h3>专属建议</h3><div class="tips">
+ ${type.tips.map(x=>`<div>${x.replace(/^(.*?)：/,"<b>$1：</b>")}</div>`).join("")}</div></div>
+ <div class="btns"><button class="main" onclick="savePoster()">保存结果海报</button>
+ <button class="ghost" onclick="start()">再测一次</button></div></div>`;
+ radar(document.getElementById("cv"),dims);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function radar(c,vals){if(!c)return;const x=c.getContext("2d");
+ const cx=c.width/2,cy=c.height/2,R=Math.min(cx,cy)-58,n=DIMS.length;
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r];};
+ for(let ring=3;ring>=1;ring--){x.beginPath();
+  DIMS.forEach((d,i)=>{const[px,py]=pt(i,R*ring/3);i?x.lineTo(px,py):x.moveTo(px,py);});
+  x.closePath();x.fillStyle="#f3ecdd";x.fill();x.strokeStyle="#e6ded0";x.stroke();}
+ DIMS.forEach((d,i)=>{const[px,py]=pt(i,R);x.beginPath();x.moveTo(cx,cy);x.lineTo(px,py);
+  x.strokeStyle="#e6ded0";x.stroke();});
+ x.beginPath();vals.forEach((v,i)=>{const[px,py]=pt(i,R*Math.max(v,8)/100);
+  i?x.lineTo(px,py):x.moveTo(px,py);});
+ x.closePath();x.fillStyle="rgba(176,141,87,.35)";x.fill();
+ x.strokeStyle="#b08d57";x.lineWidth=2.5;x.stroke();
+ vals.forEach((v,i)=>{const[px,py]=pt(i,R*Math.max(v,8)/100);
+  x.beginPath();x.arc(px,py,5,0,7);x.fillStyle="#fff";x.fill();
+  x.strokeStyle="#b08d57";x.lineWidth=2.5;x.stroke();});
+ x.fillStyle="#3d382f";x.font="bold 16px sans-serif";x.textAlign="center";
+ DIMS.forEach((d,i)=>{const[px,py]=pt(i,R+34);x.fillText(d,px,py+6);});}
+function savePoster(){if(!lastReport)return;
+ const c=document.createElement("canvas");c.width=750;c.height=1100;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,750,1100);
+ g.addColorStop(0,"#f3ecdd");g.addColorStop(1,"#f7f3ec");
+ x.fillStyle=g;x.fillRect(0,0,750,1100);x.textAlign="center";
+ x.fillStyle="#7a7264";x.font="bold 30px sans-serif";x.fillText("情侣忠诚度测试",375,96);
+ x.fillStyle="#8a6d3f";x.font="900 66px sans-serif";x.fillText(lastReport.name,375,190);
+ x.fillStyle="#7a7264";x.font="28px sans-serif";x.fillText(lastReport.sub,375,244);
+ x.fillStyle="#b08d57";x.font="900 88px sans-serif";x.fillText(lastReport.score+" 分",375,356);
+ x.fillStyle="#7a7264";x.font="25px sans-serif";
+ x.fillText("综合分 / 100 · 超过约 "+pctOf(lastReport.score)+"% 的测试者（样本估算）",375,402);
+ const rc=document.createElement("canvas");rc.width=460;rc.height=460;
+ radar(rc,lastReport.dims);x.drawImage(rc,145,430,460,460);
+ x.fillStyle="#a89d89";x.font="24px sans-serif";
+ x.fillText("趣味娱乐测试 · 结果仅供参考",375,1032);
+ const a=document.createElement("a");a.download="忠诚度测试海报.png";
+ a.href=c.toDataURL("image/png");a.click();}
+intro();
+</script></body></html>
